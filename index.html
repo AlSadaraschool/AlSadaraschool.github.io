@@ -47,8 +47,8 @@
 </div>
 <iframe id="frame" title="مرصاد الصدارة" allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
 <script>
-  // The platform itself stays on Google Apps Script; this app only shows it full screen.
-  var PLATFORM = "https://script.google.com/macros/s/AKfycbwzRzRiI8HNIu5bt9qxQFxTOB4O1WUTcaksEJPaLSec4kxJ1QbL-CbN9kk82g71YE15/exec";
+  // The platform runs on Netlify (pages) + Supabase (data); this app shows it full screen at this same address.
+  var PLATFORM = "https://mirsad-alsadara.netlify.app/";
   var frame = document.getElementById('frame'), splash = document.getElementById('splash');
   document.getElementById('direct').href = PLATFORM;
   // EMBED=false: the app opens the platform directly (works with the platform as it is).
@@ -59,7 +59,7 @@
     if (!EMBED) { setTimeout(function(){ location.replace(PLATFORM); }, 700); setTimeout(function(){ document.getElementById('slow').style.display = 'block'; }, 6000); return; }
     frame.src = PLATFORM;
     var slow = setTimeout(function(){ document.getElementById('slow').style.display = 'block'; }, 15000);
-    frame.addEventListener('load', function(){ clearTimeout(slow); setTimeout(function(){ splash.classList.add('hide'); }, 5000); }); // Google's page draws the platform a few seconds after it loads
+    frame.addEventListener('load', function(){ clearTimeout(slow); setTimeout(function(){ splash.classList.add('hide'); }, 300); });
   }
   start();
   window.addEventListener('online', function(){ if (!frame.src) { document.getElementById('offline').style.display = 'none'; start(); } });
