@@ -53,10 +53,10 @@
   document.getElementById('direct').href = PLATFORM;
   // EMBED=false: the app opens the platform directly (works with the platform as it is).
   // EMBED=true needs the platform to allow being shown inside this app (a setting on the Google side).
-  var EMBED = true;
+  var EMBED = false; // Netlify does not allow the platform inside another page, so the app opens it directly
   function start(){
     if (!navigator.onLine) { document.getElementById('offline').style.display = 'flex'; return; }
-    if (!EMBED) { setTimeout(function(){ location.replace(PLATFORM); }, 700); setTimeout(function(){ document.getElementById('slow').style.display = 'block'; }, 6000); return; }
+    if (!EMBED) { location.replace(PLATFORM); setTimeout(function(){ document.getElementById('slow').style.display = 'block'; }, 6000); return; }
     frame.src = PLATFORM;
     var slow = setTimeout(function(){ document.getElementById('slow').style.display = 'block'; }, 15000);
     frame.addEventListener('load', function(){ clearTimeout(slow); setTimeout(function(){ splash.classList.add('hide'); }, 300); });
