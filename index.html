@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://vdgzjejucugqtjoslhrr.supabase.co" crossorigin>
+<link rel="preconnect" href="https://mirsad-alsadara.netlify.app" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
@@ -691,9 +691,9 @@ let dirty=false,saving=false,raf=0;
 // ---------- server calls ----------
 let busy=0;
 function setBusy(){document.body.classList.toggle('busy',busy>0)}
-const API_URL='https://vdgzjejucugqtjoslhrr.supabase.co/functions/v1/mirsad';
+const API_URLS=['https://mirsad-alsadara.netlify.app/api','https://vdgzjejucugqtjoslhrr.supabase.co/functions/v1/mirsad'];let apiRoute=0;try{apiRoute=+localStorage.getItem('mirsad-route')===1?1:0}catch(e){}
 function api(action,payload){busy++;setBusy();return new Promise((res,rej)=>{const done=()=>{busy--;setBusy()};
- const go=n=>fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({a:action,p:payload||{}})}).then(r=>{if(!r.ok)throw new Error('HTTP');return r.text()}).then(r=>{done();let o;try{o=JSON.parse(r)}catch(e){rej(new Error('NETWORK'));return}o.ok?res(o.data):rej(new Error(o.error))}).catch(()=>{if(n<1)setTimeout(()=>go(n+1),700);else{done();rej(new Error('NETWORK'))}});go(0)})}
+ const go=n=>{const rt=apiRoute,ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),n?60000:25000):0;fetch(API_URLS[rt],{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({a:action,p:payload||{}}),signal:ac?ac.signal:undefined}).then(r=>{clearTimeout(tm);if(!r.ok)throw new Error('HTTP');return r.text()}).then(r=>{done();try{localStorage.setItem('mirsad-route',String(rt))}catch(e){}let o;try{o=JSON.parse(r)}catch(e){rej(new Error('NETWORK'));return}o.ok?res(o.data):rej(new Error(o.error))}).catch(()=>{clearTimeout(tm);if(n<1){apiRoute=1-rt;setTimeout(()=>go(n+1),300)}else{done();rej(new Error('NETWORK'))}})};go(0)})}
 function errMsg(e){const c=e&&e.message;return({SESSION_EXPIRED:x('انتهت الجلسة؛ سجّل الدخول مرة أخرى.','Your session ended; please sign in again.'),BAD_LOGIN:x('بيانات الدخول غير صحيحة.','The sign-in details are incorrect.'),BAD_PIN:x('الرقم السري غير صحيح.','The PIN is incorrect.'),PLAN_LOCKED:x('أدخل الرقم السري للمسار الأسبوعي.','Enter the weekly plan PIN.'),WEAK_PASS:x('كلمة المرور الجديدة قصيرة؛ 6 أحرف على الأقل.','The new password is too short; use at least 6 characters.'),BAD_PASS:x('كلمة المرور الحالية غير صحيحة.','The current password is wrong.'),LOCKED:x('محاولات دخول كثيرة؛ انتظر 10 دقائق ثم أعد المحاولة.','Too many attempts; wait 10 minutes and try again.'),FORBIDDEN:x('هذا التعديل خارج صلاحيات حسابك.','This change is outside your account’s permissions.'),NETWORK:x('تعذّر الاتصال بالخادم؛ تحقق من الإنترنت ثم أعد المحاولة.','Could not reach the server; check the internet and try again.'),BAD_BACKUP:x('النص الملصق ليس نسخة احتياطية صالحة.','The pasted text is not a valid backup.'),USER_TAKEN:x('اسم المستخدم مستخدم من قبل.','That username is already taken.'),BUSY:x('المنصة مشغولة الآن؛ أعد المحاولة بعد دقيقة.','The platform is busy; try again in a minute.'),VR_TYPE:x('اختر نوع المخالفة.','Choose the violation type.'),VR_DATE:x('اكتب تاريخ المخالفة.','Enter the date of the violation.'),VR_DESC:x('اكتب وصف المخالفة.','Describe what happened.'),VR_LOCKED:x('هذا التقرير منشور ولا يمكن تعديله.','This report is published and can no longer be changed.'),NOT_FOUND:x('لم يُعثر على السجل؛ حدّث الصفحة.','Record not found; refresh the page.')})[c]||x('حدث خطأ غير متوقع؛ أعد المحاولة.','Something went wrong; please try again.')}
 
 // ---------- helpers ----------
