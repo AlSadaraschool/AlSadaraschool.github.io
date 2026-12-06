@@ -8,3 +8,16 @@
     Cache-Control = "public, max-age=0, must-revalidate"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# The browser talks only to this site; Netlify forwards API calls to Supabase.
+# (Some networks block *.supabase.co, so it must never be called from the page directly.)
+[[redirects]]
+  from = "/api"
+  to = "https://vdgzjejucugqtjoslhrr.supabase.co/functions/v1/mirsad"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/api"
+  [headers.values]
+    Cache-Control = "no-store"
