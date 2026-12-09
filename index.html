@@ -2159,6 +2159,10 @@ const bandK=v=>!rNum(v)?'':+v>=70?'a':+v>=50?'m':'b';
 /* ---------- data access ---------- */
 let RES=null,RESL='',RTOK='';try{RTOK=localStorage.getItem('mirsad_rtok')||''}catch(e){}
 let RESM=null,RESML='',RPEND={};
+const rpKey=()=>'mirsad-rpend:'+((SESS&&(SESS.tid||SESS.role))||'');
+const rpRead=()=>{try{return JSON.parse(localStorage.getItem(rpKey())||'{}')||{}}catch(e){return {}}};
+const rpWrite=()=>{try{const o={};Object.keys(RPEND).filter(k=>k.startsWith('v|')).forEach(k=>o[k]=RPEND[k]);Object.keys(o).length?localStorage.setItem(rpKey(),JSON.stringify(o)):localStorage.removeItem(rpKey())}catch(e){}};
+window.addEventListener('beforeunload',e=>{if(Object.keys(RPEND).some(k=>k.startsWith('v|'))){rpWrite();e.preventDefault();e.returnValue=''}});
 function setRTok(t){RTOK=t||'';try{RTOK?localStorage.setItem('mirsad_rtok',RTOK):localStorage.removeItem('mirsad_rtok')}catch(e){}}
 const rAuthTok=()=>(SESS&&SESS.role==='manager')?SESS.token:(SESSA&&SESSA.token)?SESSA.token:undefined;
 const resOpen=()=>!!RTOK||!!rAuthTok();
@@ -2166,7 +2170,7 @@ function rIndex(D){const m={};(D.results||[]).forEach(r=>{m[r.sid+'|'+r.subject]
 function loadRes(force){if(RESL||(RES&&!force))return;RESL='1';
  api('resAll',{rtoken:RTOK||undefined,token:rAuthTok()}).then(d=>{RES=rIndex(d);RESL='';render()}).catch(e=>{RESL='';if(e&&e.message==='RES_LOCKED'){setRTok('');RES=null;render();return}toast(errMsg(e));render()})}
 function loadResM(force){if(RESML||(RESM&&!force))return;RESML='1';
- api('resMine',{token:SESS&&SESS.token}).then(d=>{RESM=rIndex(d);RESML='';render()}).catch(e=>{RESML='';toast(errMsg(e));render()})}
+ api('resMine',{token:SESS&&SESS.token}).then(d=>{RESM=rIndex(d);RESML='';const kept=rpRead(),n=Object.keys(kept).filter(k=>!(k in RPEND)).length;RPEND=Object.assign(kept,RPEND);if(n)toast(x(`استُعيدت ${n} درجة لم تُحفظ بعد — راجعها ثم اضغط «حفظ ونشر»`,`${n} unsaved marks were restored — check them, then press “Save and publish”`));render()}).catch(e=>{RESML='';toast(errMsg(e));render()})}
 const rName=s=>LANG==='en'&&s.nameEn?s.nameEn:s.name;
 const rSubName=(D,id)=>{const s=(D.subjects||[]).find(z=>z.id===id);return s?(LANG==='en'&&s.en?s.en:s.ar||s.name||id):id};
 const rTName=t=>t?(LANG==='en'&&t.nameEn?t.nameEn:t.name):'';
@@ -2374,7 +2378,7 @@ function rInput(el){const sid=el.dataset.rin,f=el.dataset.f,sub=ui.rmSub,raw=nd(
  if(raw==='')v=null;else if(/^(غ|غا|غائب|غياب|a|abs|absent)$/i.test(raw))v='A';else if(isFinite(+raw.replace('%',''))&&+raw.replace('%','')>=0&&+raw.replace('%','')<=100)v=r1(+raw.replace('%',''));else{el.classList.add('bad');return}
  el.classList.remove('bad','b-a','b-m','b-b','b-x');const k=v==='A'?'x':bandK(v);if(k)el.classList.add('b-'+k);
  const key='v|'+sid+'|'+sub+'|'+f,orig=rVal(RESM,sid,sub,f);if((orig==null?null:orig)===v)delete RPEND[key];else RPEND[key]=v;el.classList.toggle('dirty',key in RPEND);rPendUI()}
-function rPendUI(){const n=Object.keys(RPEND).filter(k=>k.startsWith('v|')).length;const b=document.querySelector('[data-act="rsave"]');if(b)b.disabled=!n}
+function rPendUI(){rpWrite();const n=Object.keys(RPEND).filter(k=>k.startsWith('v|')).length;const b=document.querySelector('[data-act="rsave"]');if(b)b.disabled=!n}
 function rPaste(e,el){const txt=(e.clipboardData||window.clipboardData).getData('text');if(!txt||(!/\t/.test(txt)&&!/\n./.test(txt)))return;e.preventDefault();
  const rows=txt.replace(/\r/g,'').split('\n').filter((r,i,a)=>r!==''||i<a.length-1).map(r=>r.split('\t'));const tr=el.closest('tr'),trs=[...tr.parentNode.children],r0=trs.indexOf(tr);const tds=[...tr.querySelectorAll('input.rin')],c0=tds.indexOf(el);let n=0,bad=0;
  rows.forEach((r,i)=>{const row=trs[r0+i];if(!row)return;const ins=[...row.querySelectorAll('input.rin')];r.forEach((v,j)=>{const inp=ins[c0+j];if(!inp)return;inp.value=v.trim();rInput(inp);if(inp.classList.contains('bad'))bad++;else n++})});
@@ -2382,7 +2386,7 @@ function rPaste(e,el){const txt=(e.clipboardData||window.clipboardData).getData(
 function rSave(){const sub=ui.rmSub,rows=[];Object.keys(RPEND).filter(k=>k.startsWith('v|')).forEach(k=>{const [,sid,s,f]=k.split('|');if(s===sub)rows.push([sid,f,RPEND[k]===null?'':RPEND[k]])});
  const other=Object.keys(RPEND).filter(k=>k.startsWith('v|')&&k.split('|')[2]!==sub).length;if(!rows.length){if(other)toast(x('التغييرات غير المحفوظة في مادة أخرى؛ اخترها ثم احفظ.','The unsaved changes are in another subject; choose it, then save.'));return}
  const b=document.querySelector('[data-act="rsave"]');if(b){b.disabled=true;b.textContent=x('جارٍ الحفظ…','Saving…')}
- api('resSave',{token:SESS.token,subject:sub,rows}).then(r=>{rows.forEach(([sid,f])=>delete RPEND['v|'+sid+'|'+sub+'|'+f]);toast(x(`حُفظت ونُشرت ${r.saved} درجة — تظهر الآن في تحليل النتائج`,`${r.saved} marks saved and published — they now appear in the results analysis`));RES=null;loadResM(true)}).catch(e=>{toast(errMsg(e));render()})}
+ api('resSave',{token:SESS.token,subject:sub,rows}).then(r=>{rows.forEach(([sid,f])=>delete RPEND['v|'+sid+'|'+sub+'|'+f]);rpWrite();toast(x(`حُفظت ونُشرت ${r.saved} درجة — تظهر الآن في تحليل النتائج`,`${r.saved} marks saved and published — they now appear in the results analysis`));RES=null;loadResM(true)}).catch(e=>{toast(errMsg(e));render()})}
 function rPlanSave(id){const [sub,g,sec,t]=id.split('|');const hi=document.querySelector(`[data-rplan="${CSS.escape(id)}"][data-k="high"]`),lo=document.querySelector(`[data-rplan="${CSS.escape(id)}"][data-k="low"]`);
  api('resPlanSave',{token:SESS.token,subject:sub,grade:+g,sec,term:+t,high:hi?hi.value:'',low:lo?lo.value:'',lang:LANG}).then(r=>{delete RPEND[id];toast(x('حُفظت خطة العمل','The action plan was saved'));loadResM(true)}).catch(e=>toast(errMsg(e)))}
 /* ---------- downloads ---------- */
