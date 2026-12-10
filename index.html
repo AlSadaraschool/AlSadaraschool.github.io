@@ -694,7 +694,7 @@ function setBusy(){document.body.classList.toggle('busy',busy>0)}
 const API_URLS=['https://mirsad-alsadara.netlify.app/api','https://vdgzjejucugqtjoslhrr.supabase.co/functions/v1/mirsad'];let apiRoute=0;try{apiRoute=+localStorage.getItem('mirsad-route')===1?1:0}catch(e){}
 function api(action,payload){busy++;setBusy();return new Promise((res,rej)=>{const done=()=>{busy--;setBusy()};
  const go=n=>{const rt=apiRoute,ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),n?60000:25000):0;fetch(API_URLS[rt],{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({a:action,p:payload||{}}),signal:ac?ac.signal:undefined}).then(r=>{clearTimeout(tm);if(!r.ok)throw new Error('HTTP');return r.text()}).then(r=>{done();try{localStorage.setItem('mirsad-route',String(rt))}catch(e){}let o;try{o=JSON.parse(r)}catch(e){rej(new Error('NETWORK'));return}o.ok?res(o.data):rej(new Error(o.error))}).catch(()=>{clearTimeout(tm);if(n<1){apiRoute=1-rt;setTimeout(()=>go(n+1),300)}else{done();rej(new Error('NETWORK'))}})};go(0)})}
-function errMsg(e){const c=e&&e.message;return({SESSION_EXPIRED:x('انتهت الجلسة؛ سجّل الدخول مرة أخرى.','Your session ended; please sign in again.'),BAD_LOGIN:x('بيانات الدخول غير صحيحة.','The sign-in details are incorrect.'),BAD_PIN:x('الرقم السري غير صحيح.','The PIN is incorrect.'),PLAN_LOCKED:x('أدخل الرقم السري للمسار الأسبوعي.','Enter the weekly plan PIN.'),WEAK_PASS:x('كلمة المرور الجديدة قصيرة؛ 6 أحرف على الأقل.','The new password is too short; use at least 6 characters.'),BAD_PASS:x('كلمة المرور الحالية غير صحيحة.','The current password is wrong.'),LOCKED:x('محاولات دخول كثيرة؛ انتظر 10 دقائق ثم أعد المحاولة.','Too many attempts; wait 10 minutes and try again.'),FORBIDDEN:x('هذا التعديل خارج صلاحيات حسابك.','This change is outside your account’s permissions.'),NETWORK:x('تعذّر الاتصال بالخادم؛ تحقق من الإنترنت ثم أعد المحاولة.','Could not reach the server; check the internet and try again.'),BAD_BACKUP:x('النص الملصق ليس نسخة احتياطية صالحة.','The pasted text is not a valid backup.'),USER_TAKEN:x('اسم المستخدم مستخدم من قبل.','That username is already taken.'),BUSY:x('المنصة مشغولة الآن؛ أعد المحاولة بعد دقيقة.','The platform is busy; try again in a minute.'),VR_TYPE:x('اختر نوع المخالفة.','Choose the violation type.'),VR_DATE:x('اكتب تاريخ المخالفة.','Enter the date of the violation.'),VR_DESC:x('اكتب وصف المخالفة.','Describe what happened.'),VR_LOCKED:x('هذا التقرير منشور ولا يمكن تعديله.','This report is published and can no longer be changed.'),NOT_FOUND:x('لم يُعثر على السجل؛ حدّث الصفحة.','Record not found; refresh the page.')})[c]||x('حدث خطأ غير متوقع؛ أعد المحاولة.','Something went wrong; please try again.')}
+function errMsg(e){const c=e&&e.message;return({SESSION_EXPIRED:x('انتهت الجلسة؛ سجّل الدخول مرة أخرى.','Your session ended; please sign in again.'),BAD_LOGIN:x('بيانات الدخول غير صحيحة.','The sign-in details are incorrect.'),BAD_PIN:x('الرقم السري غير صحيح.','The PIN is incorrect.'),PLAN_LOCKED:x('أدخل الرقم السري للمسار الأسبوعي.','Enter the weekly plan PIN.'),WEAK_PASS:x('كلمة المرور الجديدة قصيرة؛ 6 أحرف على الأقل.','The new password is too short; use at least 6 characters.'),BAD_PASS:x('كلمة المرور الحالية غير صحيحة.','The current password is wrong.'),LOCKED:x('محاولات دخول كثيرة؛ انتظر 10 دقائق ثم أعد المحاولة.','Too many attempts; wait 10 minutes and try again.'),FORBIDDEN:x('هذا التعديل خارج صلاحيات حسابك.','This change is outside your account’s permissions.'),NETWORK:x('تعذّر الاتصال بالخادم؛ تحقق من الإنترنت ثم أعد المحاولة.','Could not reach the server; check the internet and try again.'),BAD_BACKUP:x('النص الملصق ليس نسخة احتياطية صالحة.','The pasted text is not a valid backup.'),USER_TAKEN:x('اسم المستخدم مستخدم من قبل.','That username is already taken.'),BUSY:x('المنصة مشغولة الآن؛ أعد المحاولة بعد دقيقة.','The platform is busy; try again in a minute.'),VR_TYPE:x('اختر نوع المخالفة.','Choose the violation type.'),EMPTY:x('أكمل الحقول المطلوبة.','Fill in the required fields.'),NO_EMP:x('لا يوجد رقم وظيفي لهذا الحساب.','This account has no employee number.'),BOOKED:x('الموعد محجوز؛ ألغِ الحجز أولًا.','This time is booked; cancel the booking first.'),TAKEN:x('الموعد لم يعد متاحًا.','That time is no longer free.'),VR_DATE:x('اكتب تاريخ المخالفة.','Enter the date of the violation.'),VR_DESC:x('اكتب وصف المخالفة.','Describe what happened.'),VR_LOCKED:x('هذا التقرير منشور ولا يمكن تعديله.','This report is published and can no longer be changed.'),NOT_FOUND:x('لم يُعثر على السجل؛ حدّث الصفحة.','Record not found; refresh the page.')})[c]||x('حدث خطأ غير متوقع؛ أعد المحاولة.','Something went wrong; please try again.')}
 
 // ---------- helpers ----------
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -837,7 +837,7 @@ function miniV(d){if(!d)return '';return `<dl class="mini"><div class="s"><dt>${
 
 // ---------- views ----------
 function navV(){const L1=[['home',x('الرئيسية','Home')],['parent',x('ولي الأمر','Parents')],['teacher',x('بوابة المعلم','Teachers')],['social',x('الأخصائي الاجتماعي','Social worker')],['admin',x('الإدارة المدرسية','Administration')],['plan',x('المسار الأسبوعي','Weekly plan')],['results',x('تحليل النتائج','Results analysis')]];
- return `<header class="nav"><div class="wrap"><button class="brand" data-go="home" aria-label="${x('الرئيسية','Home')}"><span class="logo-sm">${logoHTML()}</span><b>${esc(T('title'))}</b></button><nav class="nav-links">${L1.map(([k,l])=>`<button data-go="${k}" ${ui.view===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav><button class="lang theme" data-act="theme" aria-pressed="${isDark()}" title="${isDark()?x('الوضع النهاري','Light mode'):x('الوضع الليلي','Dark mode')}" aria-label="${isDark()?x('الوضع النهاري','Light mode'):x('الوضع الليلي','Dark mode')}">${isDark()?IC.sun:IC.moon}</button><button class="lang" data-act="lang" lang="${LANG==='ar'?'en':'ar'}" aria-label="${LANG==='ar'?'Switch to English':'التبديل إلى العربية'}">${IC.globe}<span>${LANG==='ar'?'EN':'عربي'}</span></button></div></header>`}
+ return `<header class="nav"><div class="wrap"><button class="brand" data-go="home" aria-label="${x('الرئيسية','Home')}"><span class="logo-sm">${logoHTML()}</span><b>${esc(T('title'))}</b></button><nav class="nav-links">${L1.map(([k,l])=>`<button data-go="${k}" ${ui.view===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav>${xBell()}<button class="lang theme" data-act="theme" aria-pressed="${isDark()}" title="${isDark()?x('الوضع النهاري','Light mode'):x('الوضع الليلي','Dark mode')}" aria-label="${isDark()?x('الوضع النهاري','Light mode'):x('الوضع الليلي','Dark mode')}">${isDark()?IC.sun:IC.moon}</button><button class="lang" data-act="lang" lang="${LANG==='ar'?'en':'ar'}" aria-label="${LANG==='ar'?'Switch to English':'التبديل إلى العربية'}">${IC.globe}<span>${LANG==='ar'?'EN':'عربي'}</span></button></div></header>`}
 
 function homeV(){const st=S.settings,img=st.image||'default';
  const words=esc(T('title')).split(' ');const title=words.length>1?words[0]+' <span>'+words.slice(1).join(' ')+'</span>':'<span>'+words[0]+'</span>';
@@ -879,7 +879,7 @@ function parentV(){const s=PAR&&PAR.students[0];
  ${pDash(s)}`:`<form class="lookup plogin" data-form="lookup"><label for="lookup-id">${x('اسم المستخدم (كود الطالب)','Username (student code)')}</label><input id="lookup-id" autocomplete="username" autocapitalize="characters" dir="ltr" placeholder="${x('اسم المستخدم (كود الطالب)','Username (student code)')}" value="${esc(ui.parentId)}" aria-label="${x('اسم المستخدم (كود الطالب)','Username (student code)')}"><label for="lookup-pass">${x('كلمة المرور (آخر 4 أرقام من الكود)','Password (last 4 characters of the code)')}</label><input id="lookup-pass" type="password" autocomplete="current-password" dir="ltr" placeholder="${x('كلمة المرور','Password')}" aria-label="${x('كلمة المرور','Password')}"><button class="btn teal">${x('دخول','Sign in')}</button></form>`}
  ${parentMiss&&!s?`<div class="empty" style="margin-top:28px">${x('اسم المستخدم أو كلمة المرور غير صحيحة. تأكد منهما أو تواصل مع المدرسة.','The username or password is incorrect. Check them or contact the school.')}</div>`:''}</section>`}
 // ---- parent dashboard: son cards, a one-line summary, then tabs
-const PTABS=[['ov','نظرة عامة','Overview'],['grades','الدرجات','Grades'],['beh','السلوك وكفو','Behaviour & Kafo'],['plan','المسار الأسبوعي','Weekly plan'],['msgs','الرسائل','Messages'],['reps','التقارير','Reports']];
+const PTABS=[['ov','نظرة عامة','Overview'],['grades','الدرجات','Grades'],['beh','السلوك وكفو','Behaviour & Kafo'],['plan','المسار الأسبوعي','Weekly plan'],['msgs','الرسائل','Messages'],['reps','التقارير','Reports'],['week','ملخص الأسبوع','This week'],['meet','مواعيد المعلمين','Meet a teacher']];
 function pKids(s){return `<div class="pkids" role="group" aria-label="${x('أبناؤك','Your sons')}">${PARS.map((e,i)=>{const k=e.d.students[0],on=k.id===s.id,u=pUnread(e);return `<button class="pkid${on?' on':''}" data-act="pkid" data-v="${i}" aria-pressed="${on}"><span class="pav" aria-hidden="true">${esc((sN(k)||'?').trim().charAt(0))}</span><span class="pkn"><b>${esc(sN(k))}</b><small>${classLbl(k)} · <span class="num">${esc(k.id)}</span></small></span>${u?`<span class="nbadge num" title="${x('رسائل جديدة','New messages')}">${u}</span>`:''}</button>`}).join('')}<button class="pkid add" data-act="kidadd" aria-expanded="${!!ui.pAdd}"><span class="pav" aria-hidden="true">+</span><span class="pkn"><b>${x('إضافة ابن آخر','Add another son')}</b><small>${x('بكود الطالب وكلمة المرور','With the student code and password')}</small></span></button></div>`}
 function sonWeekQuiz(s){const F=famData();const ws=F.weeks||[];if(!ws.length)return null;const t=dubaiDay();const w=ws.find(z=>z.to>=t);if(!w)return null;
  const rows=F.plans.filter(r=>r.week===w.id&&r.grade==s.grade&&String(r.section)===String(s.section));const q=planQuizzes(rows);return q.length?{w,q}:null}
@@ -891,6 +891,8 @@ function pDash(s){const t=ui.rTerm||1,subs=relSubs(s,allSubs());let tab=ui.pTab|
  else if(tab==='grades')body=pGrades(s,t,subs);
  else if(tab==='beh')body=`<div class="grid2">${behCardV(s,t,subs)}${trendCardV(s,subs,'all')}</div>${kafoCardV(s,t,subs)}`;
  else if(tab==='plan')body=parentPlanV(s.id)||`<div class="empty">${x('لا يوجد مسار أسبوعي منشور بعد.','No weekly plan published yet.')}</div>`;
+ else if(tab==='week')body=xParentWeek(s);
+ else if(tab==='meet')body=xParentMeet(s);
  else if(tab==='msgs')body=parentMsgsV(s)||`<div class="empty">${x('لا توجد رسائل من المعلمين بعد. تصلك هنا أي رسالة جديدة مع تنبيه.','No messages from teachers yet. Any new message appears here with an alert.')}</div>`;
  else body=`<div class="rpick card"><div class="field"><label for="r-sub">${x('نوع التقرير','Report')}</label><select class="inp" id="r-sub" data-rsub="1"><option value="all"${(ui.rSub||'all')==='all'?' selected':''}>${x('تقرير بجميع المواد','All subjects')}</option>${subs.map(z=>`<option value="${esc(z)}"${ui.rSub===z?' selected':''}>${x('تقرير مادة: ','Subject report: ')}${esc(subName(z))}</option>`).join('')}</select></div><button class="btn teal sm" data-act="rpdf">${x('حفظ التقرير PDF','Save report as PDF')}</button></div>${repsV(s,subs,true)}`;
  return `<div class="row between psum-h"><div><h3>${esc(sN(s))}</h3><p class="small muted">${classLbl(s)} · ${x('العام الدراسي','Academic year')} ${esc(S.settings.year||'')}</p></div>${termSeg('rterm',t)}</div>
@@ -948,10 +950,10 @@ function loginTV(){return `<section class="wrap page"><div class="login"><p clas
 function loginAV(){return `<section class="wrap page"><div class="login"><p class="eyebrow">${x('الإدارة المدرسية','Administration')}</p><h2>${x('أدخل الرقم السري','Enter the PIN')}</h2><form data-form="login-a"><label class="lbl-s" for="la-pass">${x('الرقم السري','PIN')}</label><input class="inp ltr" type="password" id="la-pass" autocomplete="current-password" inputmode="numeric"><button class="btn teal">${x('دخول','Sign in')}</button><p class="err" id="la-err"></p></form></div></section>`}
 
 function teacherV(){const m=me();if(!m)return SESS?loadingV():loginTV();const mgr=m.role==='manager';
- const tabs=mgr?[['overview',x('لوحة المتابعة','Dashboard')],['students',x('الطلاب','Students')],['staff',x('المعلمون والمواد','Teachers & subjects')],['grades',x('سجل الدرجات والسلوك','Gradebook')],['results',x('تحليل النتائج','Results analysis')],['desc',x('أوصاف الأداء','Progress summaries')],['reports',x('التقارير','Reports')],['settings',x('الإعدادات','Settings')]]
-  :[['overview',x('لوحة المتابعة','Dashboard')],['grades',x('سجل الدرجات والسلوك','Gradebook')],['results',x('تحليل النتائج','Results analysis')],['desc',x('أوصاف الأداء','Progress summaries')],['reports',x('التقارير','Reports')]];
+ const tabs=mgr?[['overview',x('لوحة المتابعة','Dashboard')],['students',x('الطلاب','Students')],['staff',x('المعلمون والمواد','Teachers & subjects')],['grades',x('سجل الدرجات والسلوك','Gradebook')],['results',x('تحليل النتائج','Results analysis')],['desc',x('أوصاف الأداء','Progress summaries')],['reports',x('التقارير','Reports')],['qa',x('الجودة والمتابعة','Quality & follow-up')],['settings',x('الإعدادات','Settings')]]
+  :[['overview',x('لوحة المتابعة','Dashboard')],['grades',x('سجل الدرجات والسلوك','Gradebook')],['results',x('تحليل النتائج','Results analysis')],['follow',x('متابعة طلابي','My students’ follow-up')],['desc',x('أوصاف الأداء','Progress summaries')],['reports',x('التقارير','Reports')]];
  if(!tabs.some(z=>z[0]===ui.tTab))ui.tTab='overview';
- const body={overview:overviewT,students:studentsT,staff:staffT,grades:gradesT,results:resT,desc:descT,reports:reportsT,settings:settingsT}[ui.tTab];
+ const body={overview:overviewT,students:studentsT,staff:staffT,grades:gradesT,results:resT,desc:descT,reports:reportsT,settings:settingsT,qa:()=>xQa('manager'),follow:xFollowT}[ui.tTab];
  const scopeLine=mgr?`<p class="sub">${x('صلاحية كاملة: الطلاب، والمعلمون، والمواد، والإعدادات.','Full access: students, teachers, subjects and settings.')}</p>`
   :`<div class="scope-line">${mySubs().map(id=>`<span class="chip auto">${esc(subName(id))}</span>`).join('')}${(m.t.classes||[]).map(c=>{const [g,sc]=c.split('/');return `<span class="chip">${gName(+g)}${sc==='*'?'':' / '+esc(sc)}</span>`}).join('')}</div>`;
  const noScope=!mgr&&(!mySubs().length||!myGrades().length);
@@ -997,7 +999,7 @@ function staffT(){
   return `<div class="tcard"><div class="tgrid"><div class="field"><label for="tn-${t.id}">${t.role==='social'?x('اسم الأخصائي','Name'):x('اسم المعلم','Teacher name')}</label><input class="inp" dir="auto" id="tn-${t.id}" data-tfield="name" data-tid="${t.id}" value="${esc(t.name)}" aria-label="${x('الاسم بالعربية','Arabic name')}"><input class="inp ltr" style="margin-top:6px" data-tfield="nameEn" data-tid="${t.id}" value="${esc(t.nameEn||'')}" placeholder="English name" aria-label="English name"></div>
   <div class="field"><label for="tu-${t.id}">${x('اسم المستخدم','Username')}</label><input class="inp ltr" id="tu-${t.id}" data-tuser="${t.id}" value="${esc(t.user)}" autocapitalize="off"></div>
   <div class="field"><label for="tp-${t.id}">${x('كلمة مرور جديدة','New password')} ${(t.hasPass||pw.teachers[t.id])?`<span class="chip auto">${x('مُعيّنة','set')}</span>`:`<span class="chip demo">${x('غير مُعيّنة','not set')}</span>`}</label><input class="inp ltr" id="tp-${t.id}" data-tpass="${t.id}" placeholder="${x('اكتبها ثم انتقل للحقل التالي','Type it, then leave the field')}" autocomplete="new-password"></div>
-  <div>${cbtn('tdel:'+t.id,t.role==='social'?x('حذف الحساب','Delete account'):x('حذف المعلم','Delete teacher'))}</div></div>
+  <div>${(/^e\d{3,}$/.test(t.id)?cbtnX('resetpw:'+t.id,x('إعادة كلمة المرور للرقم الوظيفي','Reset password to employee no.'))+' ':'')+cbtn('tdel:'+t.id,t.role==='social'?x('حذف الحساب','Delete account'):x('حذف المعلم','Delete teacher'))}</div></div>
   ${t.role==='social'?`<p class="small muted">${x('يرى السلوك والدرجات في جميع المواد لطلاب الصفوف المحددة، ويسجّل المتابعات السرية. لا يعدّل الدرجات.','Sees behaviour and results in every subject for the classes ticked, and records confidential follow-ups. Cannot change grades.')}</p>`:`<div class="field"><span class="lbl-s">${x('المواد التي يدرّسها','Subjects taught')}</span><div class="toggles">${S.subjects.map(s=>`<button class="tg" data-act="tsub" data-tid="${t.id}" data-v="${s.id}" aria-pressed="${(t.subjects||[]).includes(s.id)}">${esc(subName(s.id))}</button>`).join('')}</div></div>`}
   <div class="field"><span class="lbl-s">${t.role==='social'?x('الصفوف التي يتابعها','Classes followed'):x('الصفوف والشعب','Grades and sections')}</span><div class="cls">${clsRows}</div></div>
   ${t.demo?`<p class="small muted">${x('حساب تجريبي أنشأته المنصة لتجربة الصلاحيات.','A sample account created to try the permissions.')}</p>`:''}</div>`};
@@ -1121,14 +1123,14 @@ function caseCard(c,o){const s=stu(c.sid);const by=teacherOf(c.by);const inSocia
 function loginSV(){return `<section class="wrap page"><div class="login"><p class="eyebrow">${x('الأخصائي الاجتماعي','Social worker')}</p><h2>${x('تسجيل الدخول','Sign in')}</h2><form data-form="login-s"><label class="lbl-s" for="ls-user">${x('البريد الإلكتروني المدرسي','School email')}</label><input class="inp ltr" id="ls-user" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="name@moe.sch.ae"><label class="lbl-s" for="ls-pass">${x('كلمة المرور (الرقم الوظيفي)','Password (employee number)')}</label><input class="inp ltr" type="password" id="ls-pass" autocomplete="current-password"><button class="btn teal">${x('دخول','Sign in')}</button><p class="err" id="ls-err"></p><p class="small muted">${x('يُنشئ مسؤول المنصة حساب الأخصائي ويحدد الصفوف التي يتابعها. سجل المتابعة سري: لا يراه أولياء الأمور ولا المعلمون.','The platform manager creates the account and sets the classes it follows. The follow-up log is confidential: parents and teachers never see it.')}</p></form></div></section>`}
 
 function socialV(){const m=meS();if(!m)return SESSS?loadingV():loginSV();
- const tabs=[['dash',x('لوحة المتابعة السلوكية','Behaviour dashboard')],['matrix',x('السلوك في جميع المواد','Behaviour in every subject')],['cases',x('الحالات والمتابعات','Cases and follow-ups')],['vr',x('تقارير المخالفات','Violation reports')]];
+ const tabs=[['dash',x('لوحة المتابعة السلوكية','Behaviour dashboard')],['matrix',x('السلوك في جميع المواد','Behaviour in every subject')],['cases',x('الحالات والمتابعات','Cases and follow-ups')],['vr',x('تقارير المخالفات','Violation reports')],['ew',x('الإنذار المبكر','Early warning')],['sp',x('خطط الدعم','Support plans')]];
  if(VRS===null)vrLoad('s');const nVr=((VRS&&VRS.list)||[]).filter(r=>!r.sAct).length;
  if(!tabs.some(z=>z[0]===ui.sTab))ui.sTab='dash';
  const s=ui.sSid?stu(ui.sSid):null;if(ui.sSid&&!s)ui.sSid='';
  const nOpen=(S.cases||[]).filter(c=>c.status!=='closed').length;
  const scopeLine=`<div class="scope-line"><span class="chip auto">${x('جميع المواد','All subjects')}</span>${(m.classes||[]).map(c=>{const [g,sc]=c.split('/');return `<span class="chip">${gName(+g)}${sc==='\x2a'?'':' / '+esc(sc)}</span>`}).join('')}</div>`;
  const noScope=!(m.classes||[]).length;
- const body=noScope?`<div class="empty">${x('لم تُسند إليك صفوف بعد. تواصل مع مسؤول المنصة.','No classes have been assigned to you yet. Contact the platform manager.')}</div>`:s?socialProfile(s):({dash:socialDash,matrix:socialMatrix,cases:socialCases,vr:socialVR}[ui.sTab])();
+ const body=noScope?`<div class="empty">${x('لم تُسند إليك صفوف بعد. تواصل مع مسؤول المنصة.','No classes have been assigned to you yet. Contact the platform manager.')}</div>`:s?socialProfile(s):({dash:socialDash,matrix:socialMatrix,cases:socialCases,vr:socialVR,ew:()=>xEw('social'),sp:()=>xSp('social')}[ui.sTab])();
  return `<section class="wrap page"><div class="page-head"><div><p class="eyebrow">${x('الأخصائي الاجتماعي','Social worker')}</p><h2>${esc(tN(m))}</h2>${scopeLine}</div><div class="row" style="gap:8px"><button class="btn line sm" data-act="cp-open" data-v="s">${IC.lock} ${x('تغيير كلمة المرور','Change password')}</button><button class="btn line sm" data-act="logout-s">${x('تسجيل الخروج','Sign out')}</button></div></div>${ui.cp==='s'?cpForm():''}
  ${noScope?'':`<form class="lookup" data-form="social-find" style="margin-bottom:18px"><input id="social-q" dir="auto" placeholder="${x('ابحث عن طالب برقمه أو اسمه','Find a student by number or name')}" autocomplete="off"><button class="btn teal">${x('بحث','Search')}</button></form>${findListV(ui.sList,'sopen')}
  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${!s&&ui.sTab===k}" data-act="stab" data-v="${k}">${l}${k==='cases'&&nOpen?` <span class="chip demo num">${nOpen}</span>`:''}${k==='vr'&&nVr?` <span class="chip new num">${nVr}</span>`:''}</button>`).join('')}</div>`}
@@ -1607,11 +1609,12 @@ function socialA(){const t=ui.aTerm;const cs=S.cases||[];const cnt=k=>cs.filter(
 function adminCasesV(s){const cs=casesOf(s.id);if(!cs.length)return '';return `<div class="card" style="margin-top:18px"><div class="row between"><h3>${x('المتابعة الاجتماعية','Social follow-up')}</h3><span class="chip">${IC.lock} ${x('سري','Confidential')}</span></div><div class="cases" style="margin-top:12px">${cs.map(c=>caseCard(c,{})).join('')}</div></div>`}
 
 function adminV(){if(!WSA)return SESSA?loadingV():loginAV();const s=ui.adminSid?stu(ui.adminSid):null;
- const tabs=[['overview',x('اللوحة العامة','Overview')],['classes',x('متابعة الصفوف','Class follow-up')],['social',x('المتابعة الاجتماعية','Social follow-up')]];
+ const tabs=[['overview',x('اللوحة العامة','Overview')],['classes',x('متابعة الصفوف','Class follow-up')],['social',x('المتابعة الاجتماعية','Social follow-up')],['qa',x('الجودة والمتابعة','Quality & follow-up')]];
  if(!tabs.some(z=>z[0]===ui.aTab))ui.aTab='overview';
  const nOpen=(S.cases||[]).filter(c=>c.status!=='closed').length;
  let body;
  if(s)body=`<div style="margin-bottom:30px"><button class="btn sm line" data-act="close-rec" style="margin-bottom:12px">${ui.aTab==='classes'&&ui.aCls?x('العودة إلى الشعبة','Back to the class'):x('العودة','Back')}</button><div class="card row between" style="margin-bottom:14px;gap:10px;flex-wrap:wrap"><div><b>${x('تقرير الطالب الشامل','Comprehensive student report')}</b><p class="small muted" style="margin:2px 0 0">${x('للحفظ أو الطباعة عند لقاء ولي الأمر: الدرجات والوصف لكل مادة، والسلوك، وكفو، ورسائل المعلمين، وخانة لملاحظات اللقاء والتوقيع.','To save or print for a meeting with the parent: grades and progress in every subject, behaviour, Kafo, teachers’ messages, and space for meeting notes and signatures.')}</p></div><button class="btn teal sm" data-act="arep" data-id="${esc(s.id)}">${x('حفظ / طباعة التقرير','Save / print the report')}</button></div>${recordV(s,allSubs())}<div style="margin-top:18px">${msgsCard(msgList().filter(z=>z.sid===s.id),x('رسائل المعلمين لولي الأمر','Teachers’ messages to the parent'))}</div>${adminCasesV(s)}</div>`;
+ else if(ui.aTab==='qa')body=xQa('admin');
  else if(ui.aTab==='classes')body=classesA();
  else if(ui.aTab==='social')body=socialA();
  else body=analyticsV(ui.aTerm,'aterm',S.students,allSubs(),S.reports)+`<h3 style="font-size:1.2rem;margin:26px 0 12px">${x('أحدث التقارير','Latest reports')}</h3>${S.reports.length?`<div class="reports">${S.reports.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(r=>repCard(r,{showName:true})).join('')}</div>`:`<div class="empty">${x('لا توجد تقارير بعد.','No reports yet.')}</div>`}`;
@@ -1741,7 +1744,7 @@ document.addEventListener('click',e=>{
  case 'oterm':ui.oTerm=+v;render();break;
  case 'aterm':ui.aTerm=+v;render();break;
  case 'dterm':ui.dTerm=+v;ui.editDesc=null;render();break;
- case 'ttab':ui.tTab=v;ui.confirm=null;ui.adminSid='';ui.editDesc=null;render();window.scrollTo(0,0);break;
+ case 'ttab':Object.keys(XD).forEach(k=>delete XD[k]);ui.tTab=v;ui.confirm=null;ui.adminSid='';ui.editDesc=null;render();window.scrollTo(0,0);break;
  case 'rtype':ui.rType=v;render();break;
  case 'logout-t':if(SESS)api('logout',{token:SESS.token}).catch(()=>{});SESS=null;VRT=null;ui.vrOpen='';ui.vrDraft=null;WS=null;ORIG=null;dirty=false;pendingCh=null;ui.adminSid='';ui.draft=null;render();break;
  case 'logout-p':PAR=null;PARS=[];parentPass='';ui.pAdd=false;ui.rSub='all';render();break;
@@ -1772,7 +1775,7 @@ document.addEventListener('click',e=>{
  case 'save':save();break;
  case 'bopen':ui.bOpen=ui.bOpen===id?'':id;render();break;
  case 'idel':S.incidents=(S.incidents||[]).filter(i=>i.id!==id);touch();render();break;
- case 'stab':ui.sTab=v;ui.sSid='';ui.caseEdit=null;ui.sList=null;render();window.scrollTo(0,0);break;
+ case 'stab':Object.keys(XD).forEach(k=>delete XD[k]);ui.sTab=v;ui.sSid='';ui.caseEdit=null;ui.sList=null;render();window.scrollTo(0,0);break;
  case 'sterm':ui.sTerm=+v;ui.rTerm=+v;render();break;
  case 'sopen':ui.sSid=id;ui.caseEdit=null;ui.sList=null;ui.sFull=false;ui.rTerm=ui.sTerm;ui.confirm=null;render();window.scrollTo(0,0);break;
  case 'sclose':ui.sSid='';ui.caseEdit=null;render();break;
@@ -1847,7 +1850,7 @@ document.addEventListener('click',e=>{
  case 'cedit':{const c=(S.cases||[]).find(q=>q.id===id);if(c){ui.sSid=c.sid;ui.caseEdit=id;ui.sList=null;render();const f=document.getElementById('case-log');if(f)f.scrollIntoView({block:'start'})}break}
  case 'cedit-cancel':ui.caseEdit=null;render();break;
  case 'logout-s':if(SESSS)api('logout',{token:SESSS.token}).catch(()=>{});SESSS=null;VRS=null;WSS=null;ui.sSid='';ui.caseEdit=null;render();break;
- case 'atab':ui.aTab=v;ui.adminSid='';ui.adminList=null;render();window.scrollTo(0,0);break;
+ case 'atab':Object.keys(XD).forEach(k=>delete XD[k]);ui.aTab=v;ui.adminSid='';ui.adminList=null;render();window.scrollTo(0,0);break;
  case 'acls':ui.aCls=v||'';ui.adminSid='';render();window.scrollTo(0,0);break;
  case 'acls-go':ui.aTab='classes';ui.aCls=v||'';ui.adminSid='';render();window.scrollTo(0,0);break;
  case 'sadd':S.teachers.push({id:'t'+uid(),name:x('أخصائي اجتماعي','Social worker'),user:'',subjects:[],classes:[],demo:false,hasPass:false,role:'social'});touch();render();break;
@@ -2665,6 +2668,334 @@ document.addEventListener('paste',pasteScores);
 document.addEventListener('paste',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.rin)rPaste(e,el)});
 
 window.addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValue=''}});
+/* =====================================================================
+   Quality & follow-up module
+   1 change log · 2 backups · 3 completion & reminders · 4 password reset
+   5 early warning · 6 support plans · 7 student groups · 8 parents' week
+   9 meeting slots · 10 notifications · 11 evidence file · 12 classroom visits
+   ===================================================================== */
+const XD={};
+const xWho=()=>ui.view==='social'?'s':ui.view==='admin'?'a':'t';
+const xTok=()=>ui.view==='social'?(SESSS&&SESSS.token):ui.view==='admin'?(SESSA&&SESSA.token):(SESS&&SESS.token);
+function xGet(key,action,payload){const tok=xTok();if(!tok)return null;const k=key+'|'+tok;const v=XD[k];
+ if(v!==undefined)return v&&(v.__busy||v.__err)?null:v;XD[k]={__busy:1};
+ api(action,Object.assign({token:tok},payload||{})).then(d=>{XD[k]=d;render()}).catch(e=>{XD[k]={__err:e.message||'NETWORK'};if(!expired(e,xWho()))render()});return null}
+function xDrop(key){const tok=xTok();delete XD[key+'|'+tok]}
+function xPut(key,d){XD[key+'|'+xTok()]=d}
+function xCall(action,payload,key,msg){const b=document.activeElement;if(b&&b.tagName==='BUTTON')b.disabled=true;
+ return api(action,Object.assign({token:xTok()},payload||{})).then(d=>{if(key)xPut(key,d);if(msg)toast(msg);render();return d}).catch(e=>{if(b)b.disabled=false;if(!expired(e,xWho()))toast(errMsg(e));throw e})}
+const xErr=d=>d&&d.__err?`<div class="empty">${x('تعذّر التحميل.','Could not load.')} <button class="btn sm line" data-xa="retry">${x('إعادة المحاولة','Try again')}</button></div>`:'';
+const xLoading=()=>`<div class="empty">${x('جارٍ التحميل…','Loading…')}</div>`;
+const xv=id=>{const e=document.getElementById(id);return e?e.value:''};
+const xSub=(tabs,cur,act)=>`<div class="seg x-sub" role="group">${tabs.map(([k,l,n])=>`<button data-xa="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}${n?` <span class="chip new num">${n}</span>`:''}</button>`).join('')}</div>`;
+const xStu=id=>stu(id)||{id,name:id,grade:'',section:''};
+const xCls=s=>s&&s.grade?`${gShort(s.grade)}/${esc(s.section)}`:'';
+const FLAGL={send:['أصحاب الهمم','SEND'],gt:['موهوب ومتفوق','Gifted & talented'],ell:['متعلم للغة','Language learner'],ld:['صعوبات تعلم','Learning difficulty'],beh:['دعم سلوكي','Behaviour support'],health:['حالة صحية','Health condition']};
+const xFlags=f=>String(f||'').split(',').filter(k=>FLAGL[k]).map(k=>`<span class="x-flag f-${k}">${esc(x(FLAGL[k][0],FLAGL[k][1]))}</span>`).join('');
+const xDate=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);return m?`<bdi class="num" dir="ltr">${m[3]}/${m[2]}/${m[1]}${esc(m[4]||'')}</bdi>`:esc(d||'')};
+const xToday=()=>today();
+const xPhone=p=>{let d=String(p||'').replace(/[^\d]/g,'');if(/^05\d{8}$/.test(d))d='971'+d.slice(1);else if(/^5\d{8}$/.test(d))d='971'+d;return /^9715\d{8}$/.test(d)?d:''};
+
+/* ---------- shared styles ---------- */
+(function(){const st=document.createElement('style');st.textContent=`
+.x-sub{flex-wrap:wrap;margin:0 0 16px}.x-sub button{white-space:nowrap}
+.x-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.x-tiles div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.x-tiles b{display:block;font-size:1.5rem}.x-tiles span{font-size:.8rem;color:var(--muted)}
+.x-flag{display:inline-block;border-radius:999px;padding:0 8px;font-size:.72rem;font-weight:700;margin:1px 2px;background:var(--info-soft);color:var(--info)}.x-flag.f-gt{background:var(--ok-soft);color:var(--ok)}.x-flag.f-send,.x-flag.f-ld{background:var(--warn-soft);color:var(--warn)}.x-flag.f-beh{background:var(--bad-soft);color:var(--bad)}
+.x-why{display:inline-block;border-radius:8px;padding:1px 8px;font-size:.76rem;margin:2px;background:var(--surface-2)}.x-why.k-low,.x-why.k-drop{background:var(--bad-soft);color:var(--bad)}.x-why.k-inc,.x-why.k-vr{background:var(--warn-soft);color:var(--warn)}
+.x-lvl{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;font-weight:800;color:#fff}.x-lvl.l3{background:var(--bad)}.x-lvl.l2{background:var(--warn)}.x-lvl.l1{background:#9aa7a6}
+.x-pct{display:inline-block;min-width:46px;text-align:center;border-radius:8px;padding:2px 6px;font-weight:700;font-size:.82rem}.x-pct.p0{background:var(--bad-soft);color:var(--bad)}.x-pct.p1{background:var(--warn-soft);color:var(--warn)}.x-pct.p2{background:var(--ok-soft);color:var(--ok)}.x-pct.na{color:var(--muted)}
+.x-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}.x-form .wide{grid-column:1/-1}.x-form .half{grid-column:span 2}.x-form label{font-size:.82rem;font-weight:600;color:var(--muted)}
+.x-rate{display:flex;gap:4px}.x-rate button{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700}.x-rate button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.x-card{background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--c,var(--teal));border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.x-meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.x-old{text-decoration:line-through;color:var(--bad)}.x-new{color:var(--ok);font-weight:700}
+.x-slots{display:flex;flex-wrap:wrap;gap:8px}.x-slot{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface);display:inline-flex;align-items:center;gap:8px}.x-slot.booked{border-color:var(--teal);background:var(--teal-soft)}
+.x-bell{position:relative;background:none;border:0;color:inherit;cursor:pointer;padding:6px;border-radius:10px;font-size:1.05rem}.x-bell b{position:absolute;top:-2px;inset-inline-end:-4px;background:var(--bad);color:#fff;border-radius:999px;font-size:.66rem;padding:0 5px;min-width:16px;line-height:16px}
+.x-feed{position:fixed;top:calc(var(--navh,60px) + 6px);inset-inline-end:12px;width:min(380px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);z-index:60;padding:10px;color:var(--fg);text-align:start;font-weight:400}
+.x-feed .it{padding:8px 10px;border-radius:10px;border-bottom:1px solid var(--line)}.x-feed .it.new{background:var(--teal-soft)}
+.x-bars{display:flex;align-items:flex-end;gap:4px;height:46px}.x-bars i{display:block;width:14px;background:var(--teal);border-radius:4px 4px 0 0}
+@media (max-width:720px){.x-form{grid-template-columns:1fr 1fr}.x-form .half{grid-column:1/-1}}`;document.head.appendChild(st)})();
+
+/* ---------- 10. notifications ---------- */
+let XFEED=null,XFEEDT=0,xFeedOpen=false;
+const xFeedKey=()=>'mirsad-feed-seen:'+(ui.view==='social'?'s'+(SESSS&&SESSS.tid):ui.view==='admin'?'admin':((SESS&&(SESS.tid||SESS.role))||''));
+const xFeedSeen=()=>{try{return localStorage.getItem(xFeedKey())||''}catch(e){return ''}};
+function xFeedLoad(force){const tok=xTok();if(!tok||(!force&&Date.now()-XFEEDT<110000&&XFEED&&XFEED.tok===tok))return;XFEEDT=Date.now();
+ api('feed',{token:tok}).then(d=>{const before=XFEED&&XFEED.tok===tok?XFEED.items.map(z=>z.k+z.id):null;XFEED={tok,items:d.items||[]};
+  const seen=xFeedSeen(),fresh=XFEED.items.filter(z=>z.at>seen&&(!before||!before.includes(z.k+z.id)));
+  if(before&&fresh.length&&document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification(T('title'),{body:xFeedText(fresh[0]),icon:'favicon.png'})}catch(e){}}
+  if(!before&&fresh.length&&ui.view!=='home')toast(x(`لديك ${fresh.length} إشعار جديد`,`You have ${fresh.length} new notifications`));
+  const nb=document.querySelector('.x-bell');if(nb)render()}).catch(()=>{})}
+setInterval(()=>{if(xTok()&&['teacher','social','admin'].includes(ui.view))xFeedLoad()},120000);
+function xFeedText(z){const s=stu(z.text);if(z.k==='vr')return x('تقرير مخالفة سلوكية جديد','New violation report')+(s?' — '+sN(s):'');
+ if(z.k==='vreply'){const t=(S.teachers||[]).find(q=>q.id===z.text);return x('ردّ معلم على تقرير زيارة صفية','A teacher replied to a classroom visit report')+(t?' — '+tN(t):'')}
+ return (z.from?z.from+': ':'')+z.text}
+function xBell(){if(!['teacher','social','admin'].includes(ui.view)||!xTok())return '';xFeedLoad();const items=(XFEED&&XFEED.tok===xTok()&&XFEED.items)||[],seen=xFeedSeen(),n=items.filter(z=>z.at>seen).length;
+ return `<button class="x-bell" data-xa="bell" aria-expanded="${xFeedOpen}" title="${x('الإشعارات','Notifications')}" aria-label="${x('الإشعارات','Notifications')}${n?' ('+n+')':''}">🔔${n?`<b class="num">${n>9?'9+':n}</b>`:''}</button>${xFeedOpen?xFeedPanel(items,seen):''}`}
+function xFeedPanel(items,seen){const perm='Notification' in window?Notification.permission:'na';
+ return `<div class="x-feed" role="dialog" aria-label="${x('الإشعارات','Notifications')}"><div class="row between" style="margin-bottom:6px"><b>${x('الإشعارات','Notifications')}</b><span>${perm==='default'?`<button class="btn sm line" data-xa="notifperm">${x('تنبيهات على الجهاز','Device alerts')}</button>`:''}<button class="btn sm line" data-xa="bell">×</button></span></div>
+ ${items.length?items.map(z=>`<div class="it${z.at>seen?' new':''}"><div class="small muted">${xDate(z.at)}</div><div dir="auto">${esc(xFeedText(z))}</div></div>`).join(''):`<div class="empty">${x('لا توجد إشعارات.','No notifications.')}</div>`}</div>`}
+
+/* ---------- 3. completion & reminders ---------- */
+const XCOMP_T={1:['diag','ca1','moe1','t1'],2:['ca2','moe2','t2'],3:['ca3','moe3','t3','final']};
+function xComp(){const d=xGet('comp','compDash');if(!d)return xErr(XD['comp|'+xTok()])||xLoading();const t=ui.xcT||1,fs=XCOMP_T[t];
+ const sel=ui.xcSel||{};const pc=(n,all)=>{if(!all)return `<span class="x-pct na">—</span>`;const p=Math.round(n*100/all);return `<span class="x-pct ${p>=95?'p2':p>0?'p1':'p0'}">${p}%</span>`};
+ const late=d.rows.filter(r=>fs.some(f=>r.students&&r.fields[f]<r.students*0.95));
+ const done=d.rows.filter(r=>r.students).length-late.length;
+ const nl=xGet('notices','noticeList');
+ return `<div class="x-tiles"><div><b class="num">${d.rows.length}</b><span>${x('معلم × مادة','Teacher × subject')}</span></div><div><b class="num">${done}</b><span>${x('مكتمل الرصد في هذا الفصل','Complete this term')}</span></div><div><b class="num">${late.length}</b><span>${x('متأخر أو جزئي','Late or partial')}</span></div></div>
+ <div class="row between" style="gap:10px;margin-bottom:10px">${xSub([[1,termName(1)],[2,termName(2)],[3,termName(3)]],t,'xcT')}<div class="row" style="gap:6px"><button class="btn sm line" data-xa="xcAll">${x('تحديد كل المتأخرين','Select everyone late')}</button><button class="btn sm line" data-xa="xcNone">${x('إلغاء التحديد','Clear')}</button></div></div>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>${x('المعلم','Teacher')}</th><th>${x('المادة','Subject')}</th><th>${x('الشعب','Classes')}</th><th>${x('الطلاب','Students')}</th>${fs.map(f=>`<th>${esc(rfName(f,true))}</th>`).join('')}<th>${x('سجل الدرجات','Gradebook')}</th><th>${x('آخر رصد','Last entry')}</th></tr></thead><tbody>
+ ${d.rows.map(r=>`<tr><td><input type="checkbox" data-xa="xcPick" data-v="${esc(r.tid)}" ${sel[r.tid]?'checked':''} aria-label="${x('اختيار','Select')}"></td><td>${esc(LANG==='en'&&r.nameEn?r.nameEn:r.name)}</td><td>${esc(subName(r.subject))}</td><td class="small">${esc(r.classes.join('، '))}</td><td class="num">${r.students}</td>${fs.map(f=>`<td>${pc(r.fields[f],r.students)}</td>`).join('')}<td>${r.scored==null?`<span class="x-pct na">—</span>`:`<span class="x-pct ${r.scored>=95?'p2':r.scored>0?'p1':'p0'}">${r.scored}%</span>`}<small class="muted"> ${r.asm} ${x('تقييم','assessments')}</small></td><td class="small">${r.last?xDate(r.last):'—'}</td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="card stack" style="margin-top:16px"><h3>${x('إرسال تذكير','Send a reminder')} <span class="chip num">${Object.keys(sel).filter(k=>sel[k]).length}</span></h3>
+ <textarea class="inp" id="xc-text" rows="2" dir="auto">${esc(ui.xcText||x(`نرجو استكمال رصد ${fs.map(f=>rfName(f,true)).join(' و')} في منصة مرصاد. شكرًا لتعاونكم.`,`Please complete the ${fs.map(f=>rfName(f,true)).join(', ')} entries in Mirsad. Thank you.`))}</textarea>
+ <div class="row" style="gap:8px"><button class="btn teal sm" data-xa="xcSend">${x('إرسال للمحدّدين','Send to the selected')}</button><button class="btn sm line" data-xa="xcSendAll">${x('إرسال لجميع المعلمين','Send to every teacher')}</button><span class="small muted">${x('يصل التذكير إلى جرس الإشعارات في بوابة المعلم.','The reminder appears in the teacher’s notification bell.')}</span></div>
+ ${nl&&nl.list&&nl.list.length?`<details><summary class="small">${x('التذكيرات المرسلة','Reminders sent')} (${nl.list.length})</summary><div class="stack" style="margin-top:8px">${nl.list.slice(0,40).map(n=>{const t=(S.teachers||[]).find(z=>z.id===n.to);return `<div class="small"><b>${n.to==='all'?x('جميع المعلمين','All teachers'):esc(tN(t)||n.to)}</b> · ${xDate(n.at)} · ${esc(n.fromName)}<br>${esc(n.text)}</div>`}).join('')}</div></details>`:''}</div>`}
+
+/* ---------- 5. early warning ---------- */
+function xWhy(z){const v=z.v;return `<span class="x-why k-${z.k}">${esc({low:x(`المتوسط ${v}%`,`Average ${v}%`),weak:x(`المتوسط ${v}% (حدّي)`,`Average ${v}% (borderline)`),drop:x(`تراجع ${-v} درجة عن التشخيصي`,`Down ${-v} points since the diagnostic`),inc:x(`${v} ملاحظات سلوك في 30 يومًا`,`${v} behaviour notes in 30 days`),vr:x(`${v} تقرير مخالفة (الدرجة ${z.d===2?'الثانية':'الأولى'})`,`${v} violation report(s), degree ${z.d}`),abs:x(`غائب في ${v} تقييمات`,`Absent from ${v} assessments`)}[z.k]||z.k)}</span>`}
+function xEw(role){const d=xGet('ew','ewList');if(!d)return xErr(XD['ew|'+xTok()])||xLoading();const L=ui.xeL||'all',G=ui.xeG||'all';
+ const list=d.list.filter(r=>(L==='all'||String(r.level)===L)&&(G==='all'||String(xStu(r.sid).grade)===G));
+ const c=k=>d.list.filter(r=>r.level===k).length;
+ return `<p class="small muted" style="margin:0 0 12px">${x('تجمع القائمة لكل طالب: انخفاض الدرجات، والتراجع منذ الاختبار التشخيصي، وملاحظات السلوك في آخر 30 يومًا، وتقارير المخالفات في آخر 60 يومًا، والغياب عن التقييمات. تُحدَّث عند كل فتح.','For each student the list combines low marks, decline since the diagnostic test, behaviour notes in the last 30 days, violation reports in the last 60 days and missed assessments. Updated each time it opens.')}</p>
+ <div class="x-tiles"><div><b class="num" style="color:var(--bad)">${c(3)}</b><span>${x('خطر مرتفع','High risk')}</span></div><div><b class="num" style="color:var(--warn)">${c(2)}</b><span>${x('خطر متوسط','Medium risk')}</span></div><div><b class="num">${c(1)}</b><span>${x('للمتابعة','To watch')}</span></div><div><b class="num">${d.list.filter(r=>r.level>=2&&!r.plans).length}</b><span>${x('خطر بلا خطة دعم','At risk without a plan')}</span></div></div>
+ <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap">${xSub([['all',x('الكل','All')],['3',x('مرتفع','High')],['2',x('متوسط','Medium')],['1',x('للمتابعة','Watch')]],L,'xeL')}<select class="inp" data-xa="xeG" style="max-width:180px">${[['all',x('كل الصفوف','All grades')]].concat(GRADES.map(g=>[String(g),gName(g)])).map(([v,l])=>`<option value="${v}"${G===v?' selected':''}>${esc(l)}</option>`).join('')}</select><button class="btn sm line" data-xa="refresh" data-v="ew">↻</button></div>
+ ${list.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${x('المستوى','Level')}</th><th>${x('الطالب','Student')}</th><th>${x('الشعبة','Class')}</th><th>${x('الأسباب','Reasons')}</th><th>${x('خطط الدعم','Plans')}</th><th></th></tr></thead><tbody>
+ ${list.map(r=>{const s=xStu(r.sid);return `<tr><td><span class="x-lvl l${r.level}">${r.level}</span></td><td><b>${esc(sN(s))}</b> ${xFlags(r.flags)}<div class="small muted num">${esc(s.id)}</div></td><td class="num">${xCls(s)}</td><td>${r.why.map(xWhy).join('')}</td><td class="num">${r.plans?`<span class="chip ok">${r.plans}</span>`:`<span class="chip warn">0</span>`}</td><td><button class="btn sm ${r.plans?'line':'teal'}" data-xa="spNew" data-v="${esc(r.sid)}">${x('خطة دعم','Support plan')}</button></td></tr>`}).join('')}
+ </tbody></table></div>`:`<div class="empty">${x('لا يوجد طلاب في هذه الفئة.','No students in this group.')}</div>`}`}
+
+/* ---------- 6. support & enrichment plans ---------- */
+const SPS=[['open',x('قيد التنفيذ','In progress')],['review',x('للمراجعة','For review')],['done',x('مكتملة','Done')]];
+function xSp(role){const d=xGet('sp','spList');if(!d)return xErr(XD['sp|'+xTok()])||xLoading();const f=ui.xsF||'active';const td=xToday();
+ const ed=ui.spEdit,cur=ed&&ed!=='new'?d.list.find(z=>z.id===ed):null,nsid=ui.spSid||'';
+ const pool=(S.students||[]).slice().sort((a,b)=>a.grade-b.grade||String(a.section).localeCompare(String(b.section),'en',{numeric:true})||sN(a).localeCompare(sN(b)));
+ const list=d.list.filter(r=>f==='all'||(f==='active'?r.status!=='done':f==='due'?(r.status!=='done'&&r.review&&r.review<=td):r.status===f)).sort((a,b)=>String(a.review||'9').localeCompare(String(b.review||'9')));
+ const form=ed?`<div class="card stack" style="margin-bottom:14px;border-top:4px solid var(--teal)"><h3>${cur?x('تعديل خطة','Edit plan'):x('خطة جديدة','New plan')}</h3><div class="x-form">
+  <div class="half"><label for="sp-sid">${x('الطالب','Student')}</label><select class="inp" id="sp-sid" ${cur?'disabled':''}>${pool.map(s=>`<option value="${esc(s.id)}"${(cur?cur.sid:nsid)===s.id?' selected':''}>${esc(sN(s))} — ${xCls(s)}</option>`).join('')}</select></div>
+  <div><label for="sp-kind">${x('النوع','Type')}</label><select class="inp" id="sp-kind"><option value="support">${x('خطة دعم (متعثر)','Support plan')}</option><option value="enrich"${cur&&cur.kind==='enrich'?' selected':''}>${x('خطة إثراء (متفوق)','Enrichment plan')}</option></select></div>
+  <div><label for="sp-review">${x('موعد المراجعة','Review date')}</label><input class="inp ltr" type="date" id="sp-review" value="${esc(cur?cur.review:'')}"></div>
+  <div class="wide"><label for="sp-goal">${x('الهدف (قابل للقياس)','Goal (measurable)')}</label><input class="inp" id="sp-goal" dir="auto" maxlength="600" value="${esc(cur?cur.goal:'')}" placeholder="${x('مثال: رفع درجة القراءة من 45% إلى 65% بنهاية الفصل','e.g. raise reading from 45% to 65% by the end of term')}"></div>
+  <div class="wide"><label for="sp-actions">${x('الإجراءات والمسؤول عنها','Actions and who does them')}</label><textarea class="inp" id="sp-actions" rows="3" dir="auto" maxlength="2000">${esc(cur?cur.actions:'')}</textarea></div>
+  ${cur?`<div><label for="sp-status">${x('الحالة','Status')}</label><select class="inp" id="sp-status">${SPS.map(([k,l])=>`<option value="${k}"${cur.status===k?' selected':''}>${esc(l)}</option>`).join('')}</select></div><div class="wide"><label for="sp-outcome">${x('النتيجة بعد المراجعة','Outcome at review')}</label><textarea class="inp" id="sp-outcome" rows="2" dir="auto">${esc(cur.outcome||'')}</textarea></div>`:''}
+  </div><div class="row" style="gap:8px"><button class="btn teal sm" data-xa="spSave">${x('حفظ الخطة','Save plan')}</button><button class="btn sm line" data-xa="spCancel">${x('إلغاء','Cancel')}</button>${cur?cbtnX('spDel:'+cur.id,x('حذف الخطة','Delete plan')):''}</div></div>`:'';
+ return `${form}<div class="row between" style="gap:8px;margin-bottom:12px;flex-wrap:wrap">${xSub([['active',x('الحالية','Current')],['due',x('حان موعد مراجعتها','Due for review'),d.list.filter(r=>r.status!=='done'&&r.review&&r.review<=td).length],['done',x('المكتملة','Done')],['all',x('الكل','All')]],f,'xsF')}${ed?'':`<button class="btn teal sm" data-xa="spNew" data-v="">+ ${x('خطة جديدة','New plan')}</button>`}</div>
+ ${list.length?`<div class="stack">${list.map(r=>{const s=xStu(r.sid),late=r.status!=='done'&&r.review&&r.review<=td;return `<div class="x-card" style="--c:${r.kind==='enrich'?'var(--ok)':'var(--warn)'}"><div class="x-meta"><b>${esc(sN(s))}</b><span class="small muted">${xCls(s)}</span>${xFlags(s.flags)}<span class="chip">${r.kind==='enrich'?x('إثراء','Enrichment'):x('دعم','Support')}</span><span class="chip ${r.status==='done'?'ok':late?'bad':''}">${esc((SPS.find(z=>z[0]===r.status)||SPS[0])[1])}</span>${r.review?`<span class="small ${late?'':'muted'}" style="${late?'color:var(--bad);font-weight:700':''}">${x('المراجعة','Review')} ${xDate(r.review)}</span>`:''}<button class="btn sm line" style="margin-inline-start:auto" data-xa="spEdit" data-v="${esc(r.id)}">${x('فتح','Open')}</button></div><div dir="auto"><b>${x('الهدف:','Goal:')}</b> ${esc(r.goal)}</div>${r.actions?`<div class="small" dir="auto" style="white-space:pre-wrap">${esc(r.actions)}</div>`:''}${r.outcome?`<div class="small" dir="auto"><b>${x('النتيجة:','Outcome:')}</b> ${esc(r.outcome)}</div>`:''}<div class="small muted">${esc(r.ownerName)} · ${xDate(r.at)}</div></div>`}).join('')}</div>`:`<div class="empty">${x('لا توجد خطط في هذا التصنيف. أنشئ خطة من «الإنذار المبكر» أو من زر «خطة جديدة».','No plans here. Create one from the early-warning list or with “New plan”.')}</div>`}`}
+function cbtnX(key,label){const arm=ui.xConfirm===key;return `<button class="btn sm danger ${arm?'arm':''}" data-xa="xconfirm" data-v="${esc(key)}">${arm?x('اضغط مرة أخرى للتأكيد','Click again to confirm'):esc(label)}</button>`}
+
+/* ---------- 7. student groups ---------- */
+function xGroups(){const G=ui.xgG||'5',SEC=ui.xgS||'all',pend=ui.xgPend||{};
+ const pool=(S.students||[]).filter(s=>String(s.grade)===G&&(SEC==='all'||String(s.section)===SEC)).sort((a,b)=>String(a.section).localeCompare(String(b.section),'en',{numeric:true})||sN(a).localeCompare(sN(b)));
+ const secs=[...new Set((S.students||[]).filter(s=>String(s.grade)===G).map(s=>String(s.section)))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+ const fl=s=>s.id in pend?pend[s.id]:(s.flags||'');const n=Object.keys(pend).length;
+ const count=k=>(S.students||[]).filter(s=>fl(s).split(',').includes(k)).length;
+ return `<p class="small muted" style="margin:0 0 12px">${x('حدّد فئة كل طالب مرة واحدة، فتظهر في الإنذار المبكر وخطط الدعم، ويُحلَّل تقدّم كل فئة في ملف الأدلة. لا تظهر الفئة لولي الأمر.','Tag each student once: the tag shows in early warning and support plans, and each group’s progress is analysed in the evidence file. Parents never see it.')}</p>
+ <div class="x-tiles">${Object.keys(FLAGL).map(k=>`<div><b class="num">${count(k)}</b><span>${esc(x(FLAGL[k][0],FLAGL[k][1]))}</span></div>`).join('')}</div>
+ <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap">${xSub(GRADES.map(g=>[String(g),gName(g)]),G,'xgG')}<select class="inp" data-xa="xgS" style="max-width:160px"><option value="all">${x('كل الشعب','All sections')}</option>${secs.map(sc=>`<option value="${esc(sc)}"${SEC===sc?' selected':''}>${esc(sc)}</option>`).join('')}</select>${n?`<button class="btn teal sm" data-xa="xgSave">${x(`حفظ ${n} تغيير`,`Save ${n} changes`)}</button>`:''}</div>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${x('الطالب','Student')}</th><th>${x('الشعبة','Class')}</th>${Object.keys(FLAGL).map(k=>`<th class="small">${esc(x(FLAGL[k][0],FLAGL[k][1]))}</th>`).join('')}</tr></thead><tbody>
+ ${pool.map(s=>{const on=fl(s).split(',');return `<tr><td>${esc(sN(s))}</td><td class="num">${xCls(s)}</td>${Object.keys(FLAGL).map(k=>`<td style="text-align:center"><input type="checkbox" data-xa="xgPick" data-v="${esc(s.id)}|${k}" ${on.includes(k)?'checked':''} aria-label="${esc(x(FLAGL[k][0],FLAGL[k][1]))}"></td>`).join('')}</tr>`}).join('')}
+ </tbody></table></div>`}
+
+/* ---------- 8. parents: last visit + weekly summary on WhatsApp ---------- */
+function xWeekText(s){const since=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+ const inc=(S.incidents||[]).filter(i=>i.sid===s.id&&i.date>=since),reps=(S.reports||[]).filter(r=>r.sid===s.id&&String(r.date||'')>=since),msgs=(S.messages||[]).filter(m=>m.sid===s.id&&String(m.date||'')>=since);
+ const neg=inc.filter(i=>+i.type>100&&+i.type<300).length,pos=inc.length-neg;
+ const L=[x(`السلام عليكم، ولي أمر الطالب ${s.name}`,`Dear parent of ${s.nameEn||s.name},`),x(`ملخص الأسبوع في ${T('school')}:`,`This week at ${T('school')}:`)];
+ L.push(x(`• تقارير المعلمين: ${reps.length}`,`• Teacher reports: ${reps.length}`));
+ L.push(x(`• ملاحظات السلوك: ${inc.length}`,`• Behaviour notes: ${inc.length}`));
+ L.push(x(`• رسائل المعلمين: ${msgs.length}`,`• Teachers’ messages: ${msgs.length}`));
+ L.push(x(`للاطلاع على الدرجات والتفاصيل: ${SITE}`,`Full grades and details: ${SITE}`));
+ L.push(x(`اسم المستخدم: كود الطالب ${s.id}، وكلمة المرور آخر 4 أرقام منه.`,`Username: student code ${s.id}; password: its last 4 characters.`));
+ return L.join('\n')}
+function xParents(){const d=xGet('seen','seenList');if(!d)return xErr(XD['seen|'+xTok()])||xLoading();const G=ui.xpG||'all',q=(ui.xpQ||'').trim().toLowerCase();
+ const pool=(S.students||[]).filter(s=>(G==='all'||String(s.grade)+'/'+s.section===G)&&(!q||sN(s).toLowerCase().includes(q)||s.id.includes(q))).sort((a,b)=>a.grade-b.grade||String(a.section).localeCompare(String(b.section),'en',{numeric:true})||sN(a).localeCompare(sN(b)));
+ const cls=[...new Set((S.students||[]).map(s=>s.grade+'/'+s.section))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+ const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10),mo=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+ const seenN=pool.filter(s=>d.seen[s.id]&&d.seen[s.id]>=wk).length,never=pool.filter(s=>!d.seen[s.id]).length;
+ return `<div class="x-tiles"><div><b class="num">${pool.length}</b><span>${x('طالب','Students')}</span></div><div><b class="num" style="color:var(--ok)">${seenN}</b><span>${x('اطّلع وليّ أمره هذا الأسبوع','Parent checked this week')}</span></div><div><b class="num" style="color:var(--bad)">${never}</b><span>${x('لم يدخل وليّ أمره أبدًا','Parent never signed in')}</span></div></div>
+ <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap"><select class="inp" data-xa="xpG" style="max-width:180px"><option value="all">${x('كل الشعب','All classes')}</option>${cls.map(c=>`<option value="${c}"${G===c?' selected':''}>${esc(gShort(c.split('/')[0]))}/${esc(c.split('/')[1])}</option>`).join('')}</select><input class="inp" id="xp-q" data-xa="xpQ" dir="auto" style="max-width:240px" value="${esc(ui.xpQ||'')}" placeholder="${x('بحث بالاسم أو الرقم','Search name or number')}"></div>
+ <p class="small muted">${x('زر «واتساب» يفتح رسالة جاهزة بملخص الأسبوع ورابط المنصة إلى رقم ولي الأمر المسجّل.','“WhatsApp” opens a ready message with the week’s summary and the platform link, to the parent number on file.')}</p>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${x('الطالب','Student')}</th><th>${x('الشعبة','Class')}</th><th>${x('آخر اطلاع لولي الأمر','Parent last checked')}</th><th></th></tr></thead><tbody>
+ ${pool.map(s=>{const v=d.seen[s.id],ph=xPhone(s.phone);return `<tr><td>${esc(sN(s))}</td><td class="num">${xCls(s)}</td><td>${v?`<span class="chip ${v>=wk?'ok':v>=mo?'':'warn'}">${xDate(v)}</span>`:`<span class="chip bad">${x('لم يدخل','Never')}</span>`}</td><td>${ph?`<a class="btn sm line" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(xWeekText(s))}">${x('واتساب','WhatsApp')}</a>`:`<span class="small muted">${x('لا يوجد رقم','No number')}</span>`}</td></tr>`}).join('')}
+ </tbody></table></div>`}
+
+/* ---------- 9. meetings (teacher side) ---------- */
+function xMeet(){const d=xGet('slots','slotList');if(!d)return xErr(XD['slots|'+xTok()])||xLoading();
+ const by={};d.list.forEach(r=>{(by[r.date]=by[r.date]||[]).push(r)});const days=Object.keys(by).sort();
+ return `<div class="card stack" style="margin-bottom:14px"><h3>${x('إضافة مواعيد متاحة لأولياء الأمور','Add times parents can book')}</h3><div class="x-form">
+ <div><label for="ms-date">${x('اليوم','Day')}</label><input class="inp ltr" type="date" id="ms-date" min="${xToday()}" value="${esc(ui.msDate||xToday())}"></div>
+ <div><label for="ms-from">${x('من الساعة','From')}</label><input class="inp ltr" type="time" id="ms-from" value="${esc(ui.msFrom||'12:00')}"></div>
+ <div><label for="ms-n">${x('عدد المواعيد','How many')}</label><input class="inp ltr" type="number" id="ms-n" min="1" max="12" value="${esc(ui.msN||4)}"></div>
+ <div><label for="ms-dur">${x('مدة الموعد (دقيقة)','Minutes each')}</label><select class="inp" id="ms-dur">${[10,15,20,30].map(m=>`<option${(+ui.msDur||15)===m?' selected':''}>${m}</option>`).join('')}</select></div></div>
+ <div class="row" style="gap:8px"><button class="btn teal sm" data-xa="msAdd">${x('إضافة المواعيد','Add times')}</button><span class="small muted">${x('يحجز ولي الأمر من بوابته موعدًا واحدًا معك، ويصلك إشعار بالحجز.','A parent books one time with you from the parent portal, and you get a notification.')}</span></div></div>
+ ${days.length?days.map(dy=>`<div class="card" style="margin-bottom:10px"><b>${esc(xDayName(dy))} ${xDate(dy)}</b><div class="x-slots" style="margin-top:8px">${by[dy].sort((a,b)=>a.time.localeCompare(b.time)).map(r=>`<span class="x-slot ${r.status}"><b class="num">${esc(r.time)}</b>${r.status==='booked'?`<span>${esc(LANG==='en'&&r.sNameEn?r.sNameEn:r.sName)} <small class="muted">${esc(r.cls)}</small>${r.note?`<br><small>${esc(r.note)}</small>`:''}</span>${cbtnX('msCancel:'+r.id,x('إلغاء الحجز','Cancel'))}`:`<small class="muted">${x('متاح','Free')}</small><button class="btn sm line" data-xa="msDel" data-v="${esc(r.id)}" aria-label="${x('حذف','Delete')}">×</button>`}</span>`).join('')}</div></div>`).join(''):`<div class="empty">${x('لم تُضف مواعيد بعد.','No times added yet.')}</div>`}`}
+const xDayName=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return '';const w=new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay();return x(['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][w],['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][w])};
+
+/* ---------- 8 + 9. parent portal tabs ---------- */
+const xPar=s=>PARS.find(e=>e.sid===s.id)||null;
+function xParentWeek(s){const since=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+ const inc=(S.incidents||[]).filter(i=>i.sid===s.id&&i.date>=since),reps=(S.reports||[]).filter(r=>r.sid===s.id&&String(r.date||'')>=since),msgs=(S.messages||[]).filter(m=>m.sid===s.id&&String(m.date||'')>=since);
+ const tile=(n,l,c)=>`<div><b class="num" style="color:${c}">${n}</b><span>${l}</span></div>`;
+ return `<div class="card stack"><h3>${x('ملخص آخر 7 أيام','The last 7 days')}</h3><div class="x-tiles">${tile(reps.length,x('تقارير المعلمين','Teacher reports'),'var(--teal)')}${tile(inc.length,x('ملاحظات السلوك','Behaviour notes'),inc.length?'var(--warn)':'var(--ok)')}${tile(msgs.length,x('رسائل جديدة','Messages'),'var(--info)')}</div>
+ ${reps.length?`<div><b>${x('التقارير','Reports')}</b>${reps.map(r=>`<div class="small">• ${esc(subName(r.subject))} — ${xDate(r.date)}${r.note?': '+esc(r.note):''}</div>`).join('')}</div>`:''}
+ ${inc.length?`<div><b>${x('السلوك','Behaviour')}</b>${inc.map(i=>`<div class="small">• ${esc(subName(i.subject))} — ${xDate(i.date)}${i.note?': '+esc(i.note):''}</div>`).join('')}</div>`:''}
+ ${!reps.length&&!inc.length&&!msgs.length?`<p class="muted">${x('لا جديد هذا الأسبوع.','Nothing new this week.')}</p>`:''}</div>`}
+let XPSLOT={};
+function xParentMeet(s){const e=xPar(s);if(!e)return '';const k=s.id;const d=XPSLOT[k];
+ if(d===undefined){XPSLOT[k]=null;api('slotList',{sid:e.sid,pass:e.pass}).then(r=>{XPSLOT[k]=r;render()}).catch(er=>{XPSLOT[k]={err:1};toast(errMsg(er));render()});return xLoading()}
+ if(!d)return xLoading();if(d.err)return `<div class="empty">${x('تعذّر تحميل المواعيد.','Could not load the times.')}</div>`;
+ const by={};d.free.forEach(r=>{(by[r.tid]=by[r.tid]||{t:r,list:[]}).list.push(r)});
+ return `${d.mine.length?`<div class="card stack" style="margin-bottom:12px;border-top:4px solid var(--teal)"><h3>${x('مواعيدك المحجوزة','Your bookings')}</h3>${d.mine.map(r=>`<div class="x-meta"><b>${esc(LANG==='en'&&r.tNameEn?r.tNameEn:r.tName)}</b><span>${esc(xDayName(r.date))} ${xDate(r.date)} — <b class="num">${esc(r.time)}</b></span>${r.note?`<span class="small muted">${esc(r.note)}</span>`:''}<button class="btn sm line" data-xa="pmCancel" data-v="${esc(r.id)}">${x('إلغاء الموعد','Cancel')}</button></div>`).join('')}</div>`:''}
+ ${Object.keys(by).length?Object.values(by).map(g=>`<div class="card stack" style="margin-bottom:10px"><b>${esc(LANG==='en'&&g.t.tNameEn?g.t.tNameEn:g.t.tName)} <small class="muted">${esc((g.t.subjects||[]).map(subName).join('، '))}</small></b><div class="x-slots">${g.list.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(r=>`<button class="x-slot" data-xa="pmPick" data-v="${esc(r.id)}" aria-pressed="${ui.pmPick===r.id}">${esc(xDayName(r.date))} ${xDate(r.date)} · <b class="num">${esc(r.time)}</b></button>`).join('')}</div>
+ ${g.list.some(r=>r.id===ui.pmPick)?`<div class="row" style="gap:8px"><input class="inp" id="pm-note" dir="auto" maxlength="300" placeholder="${x('موضوع اللقاء (اختياري)','What you would like to discuss (optional)')}"><button class="btn teal sm" data-xa="pmBook">${x('تأكيد الحجز','Confirm booking')}</button></div>`:''}</div>`).join(''):`<div class="empty">${x('لا توجد مواعيد متاحة حاليًا من معلمي ابنك.','No free times from your son’s teachers at the moment.')}</div>`}`}
+
+/* ---------- 12. classroom visits ---------- */
+const VDOM=[['plan',x('التخطيط للتعلّم','Planning for learning')],['teach',x('استراتيجيات التدريس','Teaching strategies')],['engage',x('مشاركة الطلاب وتفاعلهم','Student engagement')],['assess',x('التقويم والتغذية الراجعة','Assessment and feedback')],['manage',x('إدارة الصف وبيئة التعلّم','Classroom management')]];
+const VLBL={1:x('ضعيف','Weak'),2:x('مقبول','Acceptable'),3:x('جيد','Good'),4:x('متميز','Outstanding')};
+function xVisits(lead){const d=xGet('visits','visitList');if(!d)return xErr(XD['visits|'+xTok()])||xLoading();
+ const ed=ui.vEdit,cur=ed&&ed!=='new'?d.list.find(z=>z.id===ed):null,rt=ui.vRt||(cur?Object.assign({},cur.ratings):{});ui.vRt=rt;
+ const teachers=(S.teachers||[]).filter(t=>t.role!=='social').sort((a,b)=>tN(a).localeCompare(tN(b)));
+ const avg=v=>{const a=Object.values(v.ratings||{});return a.length?(a.reduce((p,q)=>p+q,0)/a.length).toFixed(1):'—'};
+ const form=lead&&ed?`<div class="card stack" style="margin-bottom:14px;border-top:4px solid var(--teal)"><h3>${cur?x('تعديل زيارة','Edit visit'):x('زيارة صفية جديدة','New classroom visit')}</h3><div class="x-form">
+  <div class="half"><label for="v-tid">${x('المعلم','Teacher')}</label><select class="inp" id="v-tid">${teachers.map(t=>`<option value="${esc(t.id)}"${(cur?cur.tid:ui.vTid)===t.id?' selected':''}>${esc(tN(t))}</option>`).join('')}</select></div>
+  <div><label for="v-date">${x('التاريخ','Date')}</label><input class="inp ltr" type="date" id="v-date" value="${esc(cur?cur.date:xToday())}"></div>
+  <div><label for="v-cls">${x('الصف/الشعبة','Class')}</label><input class="inp ltr" id="v-cls" placeholder="7/2" value="${esc(cur&&cur.grade?cur.grade+'/'+cur.section:'')}"></div>
+  <div class="half"><label for="v-sub">${x('المادة','Subject')}</label><select class="inp" id="v-sub">${(S.subjects||[]).map(z=>`<option value="${esc(z.id)}"${cur&&cur.subject===z.id?' selected':''}>${esc(subName(z.id))}</option>`).join('')}</select></div>
+  <div class="half"><label for="v-focus">${x('محور الزيارة','Focus')}</label><input class="inp" id="v-focus" dir="auto" value="${esc(cur?cur.focus:'')}" placeholder="${x('مثال: التمايز، استخدام التقنية','e.g. differentiation, technology use')}"></div>
+  <div class="wide stack">${VDOM.map(([k,l])=>`<div class="row between" style="gap:8px;flex-wrap:wrap"><span>${esc(l)}</span><span class="x-rate">${[1,2,3,4].map(n=>`<button type="button" data-xa="vRate" data-v="${k}|${n}" aria-pressed="${rt[k]===n}" title="${esc(VLBL[n])}">${n}</button>`).join('')}<small class="muted" style="min-width:60px">${rt[k]?esc(VLBL[rt[k]]):''}</small></span></div>`).join('')}</div>
+  <div class="half"><label for="v-str">${x('نقاط القوة','Strengths')}</label><textarea class="inp" id="v-str" rows="3" dir="auto">${esc(cur?cur.strengths:'')}</textarea></div>
+  <div class="half"><label for="v-imp">${x('فرص التحسين والتوصيات','Areas to develop')}</label><textarea class="inp" id="v-imp" rows="3" dir="auto">${esc(cur?cur.improve:'')}</textarea></div>
+  <div class="wide"><label for="v-notes">${x('ملاحظات أخرى','Other notes')}</label><textarea class="inp" id="v-notes" rows="2" dir="auto">${esc(cur?cur.notes:'')}</textarea></div>
+  <div class="wide"><label><input type="checkbox" id="v-shared" ${!cur||cur.shared==='yes'?'checked':''}> ${x('مشاركة التقرير مع المعلم (يصله إشعار ويستطيع الرد)','Share with the teacher (they get a notification and can reply)')}</label></div>
+  </div><div class="row" style="gap:8px"><button class="btn teal sm" data-xa="vSave">${x('حفظ الزيارة','Save visit')}</button><button class="btn sm line" data-xa="vCancel">${x('إلغاء','Cancel')}</button>${cur?cbtnX('vDel:'+cur.id,x('حذف','Delete')):''}</div></div>`:'';
+ const list=d.list.filter(v=>!ui.vF||v.tid===ui.vF);
+ return `${form}${lead?`<div class="row between" style="gap:8px;margin-bottom:12px;flex-wrap:wrap"><select class="inp" data-xa="vF" style="max-width:260px"><option value="">${x('كل المعلمين','All teachers')}</option>${teachers.map(t=>`<option value="${esc(t.id)}"${ui.vF===t.id?' selected':''}>${esc(tN(t))}</option>`).join('')}</select>${ed?'':`<button class="btn teal sm" data-xa="vNew">+ ${x('زيارة جديدة','New visit')}</button>`}</div>`:''}
+ ${list.length?`<div class="stack">${list.map(v=>{const t=(S.teachers||[]).find(z=>z.id===v.tid);return `<div class="x-card"><div class="x-meta"><b>${esc(tN(t)||v.tid)}</b><span class="small muted">${xDate(v.date)} · ${esc(subName(v.subject))}${v.grade?' · '+esc(gShort(v.grade))+'/'+esc(v.section):''}</span><span class="chip">${x('المتوسط','Average')} <b class="num">${avg(v)}</b>/4</span>${lead?`<span class="chip ${v.shared==='yes'?'ok':''}">${v.shared==='yes'?x('مُشارَك','Shared'):x('غير مُشارَك','Not shared')}</span>${v.ack?`<span class="chip ok">${x('اطّلع المعلم','Teacher read it')}</span>`:''}`:''}<span style="margin-inline-start:auto" class="row">${lead?`<button class="btn sm line" data-xa="vEdit" data-v="${esc(v.id)}">${x('تعديل','Edit')}</button>`:''}<button class="btn sm line" data-xa="vPdf" data-v="${esc(v.id)}">PDF</button></span></div>
+ ${v.focus?`<div class="small"><b>${x('المحور:','Focus:')}</b> ${esc(v.focus)}</div>`:''}<div class="small">${VDOM.map(([k,l])=>v.ratings[k]?`<span class="x-why">${esc(l)}: <b>${esc(VLBL[v.ratings[k]])}</b></span>`:'').join('')}</div>
+ ${v.strengths?`<div class="small" dir="auto"><b>${x('القوة:','Strengths:')}</b> ${esc(v.strengths)}</div>`:''}${v.improve?`<div class="small" dir="auto"><b>${x('التحسين:','To develop:')}</b> ${esc(v.improve)}</div>`:''}
+ ${v.reply?`<div class="small" dir="auto" style="background:var(--surface-2);padding:6px 10px;border-radius:8px"><b>${x('ردّ المعلم:','Teacher’s reply:')}</b> ${esc(v.reply)}</div>`:''}
+ ${!lead&&!v.ack?`<div class="row" style="gap:8px"><input class="inp" id="vr-${esc(v.id)}" dir="auto" placeholder="${x('تعليقك أو خطتك للتحسين (اختياري)','Your comment or plan (optional)')}"><button class="btn teal sm" data-xa="vAck" data-v="${esc(v.id)}">${x('اطّلعت','Acknowledge')}</button></div>`:''}</div>`}).join('')}</div>`:`<div class="empty">${lead?x('لا توجد زيارات مسجّلة.','No visits recorded.'):x('لا توجد تقارير زيارات مشارَكة معك.','No visit reports shared with you.')}</div>`}`}
+function xVisitPdf(v){const t=(S.teachers||[]).find(z=>z.id===v.tid);const row=(a,b)=>`<tr><td>${a}</td><td>${b||'—'}</td></tr>`;
+ openPrint(pdfDoc(x('تقرير زيارة صفية','Classroom visit report'),`<h2>${x('بيانات الزيارة','Visit details')}</h2><table class="kv">${row(x('المعلم','Teacher'),esc(tN(t)||v.tid))}${row(x('التاريخ','Date'),esc(v.date))}${row(x('المادة','Subject'),esc(subName(v.subject)))}${row(x('الصف/الشعبة','Class'),v.grade?esc(gShort(v.grade)+'/'+v.section):'')}${row(x('محور الزيارة','Focus'),esc(v.focus))}${row(x('الزائر','Visitor'),esc(v.byName))}</table>
+ <h2>${x('التقدير','Ratings')}</h2><table class="kv">${VDOM.map(([k,l])=>row(esc(l),v.ratings[k]?esc(VLBL[v.ratings[k]])+' ('+v.ratings[k]+'/4)':'')).join('')}</table>
+ <h2>${x('الملاحظات','Notes')}</h2><table class="kv">${row(x('نقاط القوة','Strengths'),esc(v.strengths).replace(/\n/g,'<br>'))}${row(x('فرص التحسين','To develop'),esc(v.improve).replace(/\n/g,'<br>'))}${row(x('ملاحظات','Notes'),esc(v.notes).replace(/\n/g,'<br>'))}${row(x('ردّ المعلم','Teacher’s reply'),esc(v.reply))}</table>
+ <div class="sig"><div>${x('المعلم','Teacher')}</div><div>${x('الزائر','Visitor')}</div><div>${x('مدير المدرسة','Principal')}</div></div>`,{print:true,fname:'Visit_'+v.date}))}
+
+/* ---------- 1. change log ---------- */
+function xAudit(canUndo){const f=ui.xaF||{};const key='audit:'+JSON.stringify(f);const d=xGet(key,'auditList',Object.assign({limit:400},f));
+ const teachers=(S.teachers||[]).filter(t=>t.role!=='social').sort((a,b)=>tN(a).localeCompare(tN(b)));
+ const head=`<p class="small muted" style="margin:0 0 12px">${x('كل تغيير في درجة (سجل الدرجات أو إدخال النتائج) يُسجَّل هنا: من غيّرها ومتى، وقيمتها قبل وبعد. يبدأ السجل من يوم تفعيل هذه الميزة.','Every change to a mark (gradebook or results entry) is logged here: who, when, before and after. The log starts the day this feature was switched on.')}</p>
+ <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap"><input class="inp ltr" type="date" id="xa-from" value="${esc(f.from||'')}" aria-label="${x('من','From')}"><input class="inp ltr" type="date" id="xa-to" value="${esc(f.to||'')}" aria-label="${x('إلى','To')}"><select class="inp" id="xa-tid" style="max-width:220px"><option value="">${x('كل المعلمين','All teachers')}</option>${teachers.map(t=>`<option value="${esc(t.id)}"${f.tid===t.id?' selected':''}>${esc(tN(t))}</option>`).join('')}</select><input class="inp ltr" id="xa-sid" style="max-width:150px" value="${esc(f.sid||'')}" placeholder="${x('رقم الطالب','Student no.')}"><button class="btn sm teal" data-xa="xaGo">${x('عرض','Show')}</button></div>`;
+ if(!d)return head+(xErr(XD[key+'|'+xTok()])||xLoading());
+ const fname=r=>r.k==='r'?rfName(r.ref,true):(r.label||r.ref);
+ return head+(d.list.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${x('الوقت','When')}</th><th>${x('بواسطة','By')}</th><th>${x('الطالب','Student')}</th><th>${x('المادة','Subject')}</th><th>${x('البند','Item')}</th><th>${x('التغيير','Change')}</th>${canUndo?'<th></th>':''}</tr></thead><tbody>
+ ${d.list.map(r=>{const s=xStu(r.sid);return `<tr><td class="small">${xDate(r.at)}</td><td class="small">${esc(r.who)}</td><td>${esc(sN(s))} <small class="muted num">${esc(r.sid)}</small></td><td class="small">${esc(subName(r.sub))}</td><td class="small">${esc(fname(r))}</td><td class="num"><span class="x-old">${esc(r.old===''?'—':r.old)}</span> ← <span class="x-new">${esc(r.nw===''?x('حُذفت','cleared'):r.nw)}</span></td>${canUndo?`<td>${cbtnX('undo:'+r.id,x('تراجع','Undo'))}</td>`:''}</tr>`}).join('')}
+ </tbody></table></div>`:`<div class="empty">${x('لا توجد تغييرات بهذه الشروط.','No changes match.')}</div>`)}
+
+/* ---------- 2. backups ---------- */
+function xBackups(){const d=xGet('bk','bkList');if(!d)return xErr(XD['bk|'+xTok()])||xLoading();
+ return `<p class="small muted" style="margin:0 0 12px">${x('تُحفظ نسخة كاملة من كل بيانات المنصة تلقائيًا كل يوم الساعة 2 فجرًا، وتُحتفظ آخر 30 نسخة. يمكنك تنزيل أي نسخة للأرشفة، ولاستعادة بيانات منها تواصل مع مطوّر المنصة.','A full copy of all platform data is saved automatically every day at 2 am, and the last 30 are kept. Download any copy for your archive; to restore from one, contact the platform developer.')}</p>
+ <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn sm teal" data-xa="bkNow">${x('أخذ نسخة الآن','Back up now')}</button></div>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${x('اليوم','Day')}</th><th>${x('وقت النسخ','Made at')}</th><th>${x('الطلاب','Students')}</th><th>${x('الدرجات','Marks')}</th><th>${x('النتائج','Results')}</th><th>${x('الحجم','Size')}</th><th></th></tr></thead><tbody>
+ ${d.list.map(b=>`<tr><td>${xDate(b.day)}</td><td class="small">${xDate(b.at)}</td><td class="num">${b.counts.Students||0}</td><td class="num">${b.counts.Scores||0}</td><td class="num">${b.counts.Results||0}</td><td class="num small">${(b.bytes/1048576).toFixed(1)} MB</td><td><button class="btn sm line" data-xa="bkGet" data-v="${esc(b.day)}">${x('تنزيل','Download')}</button></td></tr>`).join('')}
+ </tbody></table></div>`}
+
+/* ---------- 11. evidence file ---------- */
+function xEvidence(){const d=xGet('ev','evData');if(!d)return xErr(XD['ev|'+xTok()])||xLoading();
+ const sub=ui.xvSub||(d.subjects[0]&&d.subjects[0].id),stuM={};d.students.forEach(s=>stuM[s.id]=s);const num=v=>v!==null&&v!==''&&v!=='A'&&isFinite(+v)?+v:null;
+ const rows=d.results.filter(r=>r.subject===sub&&stuM[r.sid]);const fs=RES_FIELDS_X.filter(f=>rows.some(r=>num(r[f])!==null));
+ const mean=a=>a.length?Math.round(a.reduce((p,q)=>p+q,0)/a.length):null,pct=(a,th)=>a.length?Math.round(a.filter(v=>v>=th).length*100/a.length):null;
+ const grid=(label,sel)=>`<tr><td>${label}</td>${fs.map(f=>{const v=sel.map(r=>num(r[f])).filter(z=>z!==null);return `<td class="num">${v.length?`${mean(v)}<small class="muted"> (${pct(v,60)}% ≥60)</small>`:'—'}</td>`}).join('')}<td class="num">${sel.length}</td></tr>`;
+ const grades=GRADES.filter(g=>rows.some(r=>+stuM[r.sid].grade===g));
+ const groups=Object.keys(FLAGL).filter(k=>rows.some(r=>String(d.flags[r.sid]||'').split(',').includes(k)));
+ const prog=sel=>{const v=sel.map(r=>{const a=num(r.diag);let b=null;fs.filter(f=>f!=='diag').forEach(f=>{const z=num(r[f]);if(z!==null)b=z});return a!==null&&b!==null?b-a:null}).filter(z=>z!==null);return v.length?{n:v.length,up:Math.round(v.filter(z=>z>0).length*100/v.length),avg:mean(v)}:null};
+ const pr=prog(rows),sp=d.splans.filter(p=>rows.some(r=>r.sid===p.sid)),rp=(d.plans||[]).filter(p=>p.subject===sub);
+ const body=`<h3>${esc(subName(sub))}</h3>
+ <p class="small">${x('متوسط الدرجات (ونسبة الطلاب الحاصلين على 60% فأكثر) في كل مرحلة تقييم.','Average mark (and share of students at 60%+) at each assessment point.')}</p>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${x('الفئة','Group')}</th>${fs.map(f=>`<th>${esc(rfName(f,true))}</th>`).join('')}<th>${x('الطلاب','Students')}</th></tr></thead><tbody>
+ ${grid(`<b>${x('جميع الطلاب','All students')}</b>`,rows)}${grades.map(g=>grid(gName(g),rows.filter(r=>+stuM[r.sid].grade===g))).join('')}
+ ${groups.map(k=>grid(esc(x(FLAGL[k][0],FLAGL[k][1])),rows.filter(r=>String(d.flags[r.sid]||'').split(',').includes(k)))).join('')}</tbody></table></div>
+ ${pr?`<p>${x(`التقدّم منذ الاختبار التشخيصي: <b>${pr.up}%</b> من الطلاب تحسّنت درجاتهم، بمتوسط تغيّر <b>${pr.avg>0?'+':''}${pr.avg}</b> درجة (${pr.n} طالبًا لهم الدرجتان).`,`Progress since the diagnostic: <b>${pr.up}%</b> of students improved, average change <b>${pr.avg>0?'+':''}${pr.avg}</b> points (${pr.n} students with both marks).`)}</p>`:''}
+ <p>${x(`خطط الدعم والإثراء الفردية لطلاب هذه المادة: <b>${sp.length}</b> (منها ${sp.filter(p=>p.status==='done').length} مكتملة). خطط المعلمين للمتفوقين والمتعثرين في تحليل النتائج: <b>${rp.length}</b>. الزيارات الصفية المسجّلة في المدرسة: <b>${d.visits}</b>.`,`Individual support/enrichment plans for these students: <b>${sp.length}</b> (${sp.filter(p=>p.status==='done').length} completed). Teachers’ class action plans: <b>${rp.length}</b>. Classroom visits recorded: <b>${d.visits}</b>.`)}</p>`;
+ return `<p class="small muted" style="margin:0 0 12px">${x('ملف جاهز للتقييم المدرسي: متوسطات كل مرحلة تقييم، ومقارنة الصفوف والفئات، والتقدّم منذ التشخيصي، وما نُفّذ من خطط. اختر المادة ثم اطبعه أو احفظه PDF.','A ready file for school evaluation: averages at each assessment point, grades and groups compared, progress since the diagnostic, and the plans carried out. Choose the subject, then print or save as PDF.')}</p>
+ <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap"><select class="inp" data-xa="xvSub" style="max-width:260px">${d.subjects.map(z=>`<option value="${esc(z.id)}"${z.id===sub?' selected':''}>${esc(subName(z.id))}</option>`).join('')}</select><button class="btn teal sm" data-xa="xvPdf">${x('طباعة / PDF لهذه المادة','Print / PDF this subject')}</button><button class="btn sm line" data-xa="xvPdfAll">${x('ملف لكل المواد','File for every subject')}</button></div>
+ <div class="card">${rows.length?body:`<div class="empty">${x('لا توجد نتائج مرصودة لهذه المادة بعد.','No results entered for this subject yet.')}</div>`}</div>`}
+const RES_FIELDS_X=['diag','ca1','moe1','t1','ca2','moe2','t2','ca3','moe3','t3','final'];
+function xEvidencePdf(all){const d=XD['ev|'+xTok()];if(!d||d.__busy||d.__err)return;const keep=ui.xvSub;const subs=all?d.subjects.map(z=>z.id):[ui.xvSub||(d.subjects[0]&&d.subjects[0].id)];
+ const parts=subs.map(id=>{ui.xvSub=id;const h=xEvidence();const m=h.match(/<div class="card">([\s\S]*)<\/div>$/);return m?m[1]:''}).filter(p=>p&&!p.includes('class="empty"'));ui.xvSub=keep;
+ openPrint(pdfDoc(x('ملف أدلة التقييم المدرسي','School evaluation evidence file'),`<p class="muted">${esc(T('school'))} — ${xToday()}</p>${parts.join('<hr>')}`,{print:true,fname:'Evidence_'+xToday()}))}
+
+/* ---------- screens per role ---------- */
+function xQa(role){const lead=true,mgr=role==='manager';
+ const tabs=[['comp',x('متابعة الرصد','Entry progress')],['ew',x('الإنذار المبكر','Early warning')],['sp',x('خطط الدعم','Support plans')],['visits',x('الزيارات الصفية','Classroom visits')],['ev',x('ملف الأدلة','Evidence file')],['parents',x('تواصل أولياء الأمور','Parent contact')],['audit',x('سجل التعديلات','Change log')]].concat(mgr?[['groups',x('فئات الطلاب','Student groups')],['bk',x('النسخ الاحتياطية','Backups')]]:[]);
+ let t=ui.xq;if(!tabs.some(z=>z[0]===t))t=ui.xq='comp';
+ const body={comp:xComp,ew:()=>xEw(role),sp:()=>xSp(role),visits:()=>xVisits(lead),ev:xEvidence,parents:xParents,audit:()=>xAudit(mgr),groups:xGroups,bk:xBackups}[t]();
+ return `${xSub(tabs,t,'xq')}<div>${body}</div>`}
+function xFollowT(){const tabs=[['ew',x('الإنذار المبكر','Early warning')],['sp',x('خطط الدعم','Support plans')],['meet',x('مواعيد أولياء الأمور','Parent meetings')],['parents',x('تواصل أولياء الأمور','Parent contact')],['visits',x('زياراتي الصفية','My classroom visits')]];
+ let t=ui.xf;if(!tabs.some(z=>z[0]===t))t=ui.xf='ew';
+ const body={ew:()=>xEw('teacher'),sp:()=>xSp('teacher'),meet:xMeet,parents:xParents,visits:()=>xVisits(false)}[t]();
+ return `${xSub(tabs,t,'xf')}<div>${body}</div>`}
+
+/* ---------- actions ---------- */
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.xa)return;const a=t.dataset.xa,v=t.value;
+ if(a==='xeG'){ui.xeG=v;render()}else if(a==='xgS'){ui.xgS=v;render()}else if(a==='xpG'){ui.xpG=v;render()}else if(a==='vF'){ui.vF=v;render()}else if(a==='xvSub'){ui.xvSub=v;render()}
+ else if(a==='xcPick'){ui.xcSel=Object.assign({},ui.xcSel);ui.xcSel[t.dataset.v]=t.checked;render()}
+ else if(a==='xgPick'){const [sid,k]=t.dataset.v.split('|');const s=stu(sid);if(!s)return;const p=Object.assign({},ui.xgPend||{});const cur=(sid in p?p[sid]:(s.flags||'')).split(',').filter(Boolean);const nx=t.checked?[...new Set(cur.concat(k))]:cur.filter(z=>z!==k);
+  const val=nx.filter(z=>FLAGL[z]).join(',');if(val===(s.flags||''))delete p[sid];else p[sid]=val;ui.xgPend=p;render()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='xp-q'){ui.xpQ=t.value;clearTimeout(xTq);xTq=setTimeout(()=>{const pos=t.selectionStart;render();const n=document.getElementById('xp-q');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(er){}}},250)}else if(t.id==='xc-text')ui.xcText=t.value});
+let xTq=0;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!b||b.tagName==='SELECT'||(b.tagName==='INPUT'&&b.type!=='button'))return;const a=b.dataset.xa,v=b.dataset.v||'';
+ if(a!=='xconfirm')ui.xConfirm=null;
+ const go=(k,val)=>{ui[k]=val;render()};
+ switch(a){
+ case 'xq':ui.xq=v;ui.spEdit=null;ui.vEdit=null;render();break;
+ case 'xf':ui.xf=v;ui.spEdit=null;render();break;
+ case 'xcT':go('xcT',+v);break;case 'xeL':go('xeL',v);break;case 'xsF':go('xsF',v);break;case 'xgG':ui.xgS='all';go('xgG',v);break;
+ case 'retry':Object.keys(XD).forEach(k=>{if(XD[k]&&XD[k].__err)delete XD[k]});render();break;
+ case 'refresh':xDrop(v);render();break;
+ case 'bell':xFeedOpen=!xFeedOpen;if(!xFeedOpen&&XFEED){try{localStorage.setItem(xFeedKey(),XFEED.items.reduce((m,z)=>z.at>m?z.at:m,xFeedSeen()))}catch(er){}}render();break;
+ case 'notifperm':if('Notification' in window)Notification.requestPermission().then(()=>render());break;
+ case 'xcAll':{const d=XD['comp|'+xTok()];if(!d||!d.rows)break;const fs=XCOMP_T[ui.xcT||1];const sel={};d.rows.forEach(r=>{if(fs.some(f=>r.students&&r.fields[f]<r.students*0.95))sel[r.tid]=true});go('xcSel',sel);break}
+ case 'xcNone':go('xcSel',{});break;
+ case 'xcSend':case 'xcSendAll':{const to=a==='xcSendAll'?['all']:Object.keys(ui.xcSel||{}).filter(k=>ui.xcSel[k]);if(!to.length){toast(x('اختر معلمًا واحدًا على الأقل.','Choose at least one teacher.'));break}
+  xCall('noticeSend',{to,text:xv('xc-text')},null,x('أُرسل التذكير','Reminder sent')).then(()=>{xDrop('notices');ui.xcSel={};render()}).catch(()=>{});break}
+ case 'spNew':ui.spEdit='new';ui.spSid=v;if(ui.view==='teacher'&&ui.tTab==='follow')ui.xf='sp';else if(ui.view==='social')ui.sTab='sp';else ui.xq='sp';render();window.scrollTo(0,0);break;
+ case 'spEdit':ui.spEdit=v;render();window.scrollTo(0,0);break;
+ case 'spCancel':ui.spEdit=null;render();break;
+ case 'spSave':{const cur=ui.spEdit&&ui.spEdit!=='new'?ui.spEdit:'';const r={id:cur,sid:xv('sp-sid'),kind:xv('sp-kind'),goal:xv('sp-goal'),actions:xv('sp-actions'),review:xv('sp-review'),status:xv('sp-status')||'open',outcome:xv('sp-outcome')};
+  if(!r.goal.trim()){toast(x('اكتب هدف الخطة.','Write the plan’s goal.'));break}
+  xCall('spSave',{r},'sp',x('حُفظت الخطة','Plan saved')).then(()=>{ui.spEdit=null;xDrop('ew');render()}).catch(()=>{});break}
+ case 'xconfirm':if(ui.xConfirm!==v){ui.xConfirm=v;render();break}ui.xConfirm=null;{const [k,id]=[v.slice(0,v.indexOf(':')),v.slice(v.indexOf(':')+1)];
+  if(k==='spDel')xCall('spDel',{id},'sp',x('حُذفت الخطة','Plan deleted')).then(()=>{ui.spEdit=null;render()}).catch(()=>{});
+  else if(k==='vDel')xCall('visitDel',{id},'visits',x('حُذفت الزيارة','Visit deleted')).then(()=>{ui.vEdit=null;render()}).catch(()=>{});
+  else if(k==='msCancel')xCall('slotDel',{id,cancel:true},'slots',x('أُلغي الحجز','Booking cancelled')).catch(()=>{});
+  else if(k==='undo')xCall('auditUndo',{id},null,x('تمت إعادة الدرجة إلى قيمتها السابقة','The mark was put back')).then(()=>{Object.keys(XD).forEach(z=>{if(z.startsWith('audit:'))delete XD[z]});render()}).catch(()=>{});
+  else if(k==='resetpw')xCall('resetPass',{tid:id},null).then(r=>toast(x(`أُعيدت كلمة المرور إلى الرقم الوظيفي ${r.emp}`,`Password reset to employee number ${r.emp}`))).catch(()=>{});}
+  break;
+ case 'xgSave':{const items=Object.entries(ui.xgPend||{});xCall('flagsSave',{items},null,x('حُفظت الفئات','Groups saved')).then(()=>{items.forEach(([sid,f])=>{const s=stu(sid);if(s)s.flags=f});ui.xgPend={};xDrop('ev');xDrop('ew');render()}).catch(()=>{});break}
+ case 'msAdd':{const date=xv('ms-date'),from=xv('ms-from'),n=Math.max(1,Math.min(12,+xv('ms-n')||1)),dur=+xv('ms-dur')||15;ui.msDate=date;ui.msFrom=from;ui.msN=n;ui.msDur=dur;
+  if(!date||!/^\d{2}:\d{2}$/.test(from)){toast(x('اختر اليوم والساعة.','Choose the day and time.'));break}
+  const [h,m]=from.split(':').map(Number),times=[];for(let i=0;i<n;i++){const t=h*60+m+i*dur;times.push(String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'))}
+  xCall('slotAdd',{date,times,dur},'slots',x('أُضيفت المواعيد','Times added')).catch(()=>{});break}
+ case 'msDel':xCall('slotDel',{id:v},'slots').catch(()=>{});break;
+ case 'pmPick':go('pmPick',ui.pmPick===v?'':v);break;
+ case 'pmBook':case 'pmCancel':{const s=PAR&&PAR.students[0];const e2=s&&xPar(s);if(!e2)break;const act=a==='pmBook'?'slotBook':'slotUnbook';const id=a==='pmBook'?ui.pmPick:v;
+  api(act,{sid:e2.sid,pass:e2.pass,id,note:xv('pm-note')}).then(r=>{XPSLOT[s.id]=r;ui.pmPick='';toast(a==='pmBook'?x('تم حجز الموعد، وأُبلغ المعلم.','Booked — the teacher has been notified.'):x('أُلغي الموعد.','Cancelled.'));render()}).catch(er=>{toast({TAKEN:x('سبقك أحد إلى هذا الموعد، اختر غيره.','Someone just took that time; choose another.'),ONE_PER_TEACHER:x('لديك موعد محجوز مع هذا المعلم بالفعل.','You already have a booking with this teacher.')}[er.message]||errMsg(er));delete XPSLOT[s.id];render()});break}
+ case 'vNew':ui.vEdit='new';ui.vRt={};ui.vTid=ui.vF||'';render();window.scrollTo(0,0);break;
+ case 'vEdit':ui.vEdit=v;ui.vRt=null;render();window.scrollTo(0,0);break;
+ case 'vCancel':ui.vEdit=null;ui.vRt=null;render();break;
+ case 'vRate':{const [k,n]=v.split('|');ui.vRt=Object.assign({},ui.vRt);ui.vRt[k]=+n;render();break}
+ case 'vSave':{const cur=ui.vEdit&&ui.vEdit!=='new'?ui.vEdit:'';const [g,sec]=xv('v-cls').split('/');const sh=document.getElementById('v-shared');
+  const r={id:cur,tid:xv('v-tid'),date:xv('v-date'),grade:g||'',section:(sec||'').trim(),subject:xv('v-sub'),focus:xv('v-focus'),ratings:ui.vRt||{},strengths:xv('v-str'),improve:xv('v-imp'),notes:xv('v-notes'),shared:sh&&sh.checked?'yes':'no'};
+  xCall('visitSave',{r},'visits',x('حُفظت الزيارة','Visit saved')).then(()=>{ui.vEdit=null;ui.vRt=null;render()}).catch(()=>{});break}
+ case 'vAck':xCall('visitAck',{id:v,reply:xv('vr-'+v)},'visits',x('شكرًا، سُجّل اطّلاعك','Thanks — marked as read')).catch(()=>{});break;
+ case 'vPdf':{const d=XD['visits|'+xTok()];const vv=d&&d.list&&d.list.find(z=>z.id===v);if(vv)xVisitPdf(vv);break}
+ case 'xaGo':ui.xaF={from:xv('xa-from'),to:xv('xa-to'),tid:xv('xa-tid'),sid:xv('xa-sid').trim()};Object.keys(ui.xaF).forEach(k=>{if(!ui.xaF[k])delete ui.xaF[k]});render();break;
+ case 'bkNow':xCall('bkNow',{},null,x('حُفظت نسخة احتياطية الآن','Backup saved')).then(()=>{xDrop('bk');render()}).catch(()=>{});break;
+ case 'bkGet':xCall('bkGet',{day:v}).then(r=>{const blob=new Blob([JSON.stringify(r.tables)],{type:'application/json'});const rd=new FileReader();rd.onload=()=>{const l=document.createElement('a');l.href=rd.result;l.download='mirsad-backup-'+v+'.json';document.body.appendChild(l);l.click();l.remove()};rd.readAsDataURL(blob)}).catch(()=>{});break;
+ case 'xvPdf':xEvidencePdf(false);break;case 'xvPdfAll':xEvidencePdf(true);break;
+ }});
+
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 render();
 api('publicData').then(d=>{PUB=Object.assign(blank(),d);try{localStorage.setItem('mirsad-pub',JSON.stringify(d))}catch(e){}logoImg=null;const ae=document.activeElement;if(!ae||!/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))render()}).catch(()=>{});
