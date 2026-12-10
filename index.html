@@ -951,9 +951,9 @@ function loginAV(){return `<section class="wrap page"><div class="login"><p clas
 
 function teacherV(){const m=me();if(!m)return SESS?loadingV():loginTV();const mgr=m.role==='manager';
  const tabs=mgr?[['overview',x('لوحة المتابعة','Dashboard')],['students',x('الطلاب','Students')],['staff',x('المعلمون والمواد','Teachers & subjects')],['grades',x('سجل الدرجات والسلوك','Gradebook')],['results',x('تحليل النتائج','Results analysis')],['desc',x('أوصاف الأداء','Progress summaries')],['reports',x('التقارير','Reports')],['qa',x('الجودة والمتابعة','Quality & follow-up')],['settings',x('الإعدادات','Settings')]]
-  :[['overview',x('لوحة المتابعة','Dashboard')],['grades',x('سجل الدرجات والسلوك','Gradebook')],['results',x('تحليل النتائج','Results analysis')],['follow',x('متابعة طلابي','My students’ follow-up')],['desc',x('أوصاف الأداء','Progress summaries')],['reports',x('التقارير','Reports')]];
+  :[['overview',x('لوحة المتابعة','Dashboard')],['grades',x('سجل الدرجات والسلوك','Gradebook')],['results',x('تحليل النتائج','Results analysis')],['follow',x('متابعة طلابي','My students’ follow-up')],['class',x('وضع الحصة','Classroom mode')],['omr',x('التصحيح بالكاميرا','Camera marking')],['desc',x('أوصاف الأداء','Progress summaries')],['reports',x('التقارير','Reports')]];
  if(!tabs.some(z=>z[0]===ui.tTab))ui.tTab='overview';
- const body={overview:overviewT,students:studentsT,staff:staffT,grades:gradesT,results:resT,desc:descT,reports:reportsT,settings:settingsT,qa:()=>xQa('manager'),follow:xFollowT}[ui.tTab];
+ const body={overview:overviewT,students:studentsT,staff:staffT,grades:gradesT,results:resT,desc:descT,reports:reportsT,settings:settingsT,qa:()=>xQa('manager'),follow:xFollowT,class:xClassMode,omr:xOmr}[ui.tTab];
  const scopeLine=mgr?`<p class="sub">${x('صلاحية كاملة: الطلاب، والمعلمون، والمواد، والإعدادات.','Full access: students, teachers, subjects and settings.')}</p>`
   :`<div class="scope-line">${mySubs().map(id=>`<span class="chip auto">${esc(subName(id))}</span>`).join('')}${(m.t.classes||[]).map(c=>{const [g,sc]=c.split('/');return `<span class="chip">${gName(+g)}${sc==='*'?'':' / '+esc(sc)}</span>`}).join('')}</div>`;
  const noScope=!mgr&&(!mySubs().length||!myGrades().length);
@@ -2972,6 +2972,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!
   else if(k==='msCancel')xCall('slotDel',{id,cancel:true},'slots',x('أُلغي الحجز','Booking cancelled')).catch(()=>{});
   else if(k==='undo')xCall('auditUndo',{id},null,x('تمت إعادة الدرجة إلى قيمتها السابقة','The mark was put back')).then(()=>{Object.keys(XD).forEach(z=>{if(z.startsWith('audit:'))delete XD[z]});render()}).catch(()=>{});
   else if(k==='sipDel')xCall('sipDel',{id},'sef',x('حُذف الهدف','Goal deleted')).then(()=>{ui.sipEdit=null;render()}).catch(()=>{});
+  else if(k==='omDel')xCall('omrDel',{id},'omr',x('حُذف الاختبار','Test deleted')).catch(()=>{});
   else if(k==='resetpw')xCall('resetPass',{tid:id},null).then(r=>toast(x(`أُعيدت كلمة المرور إلى الرقم الوظيفي ${r.emp}`,`Password reset to employee number ${r.emp}`))).catch(()=>{});}
   break;
  case 'xgSave':{const items=Object.entries(ui.xgPend||{});xCall('flagsSave',{items},null,x('حُفظت الفئات','Groups saved')).then(()=>{items.forEach(([sid,f])=>{const s=stu(sid);if(s)s.flags=f});ui.xgPend={};xDrop('ev');xDrop('ew');render()}).catch(()=>{});break}
@@ -3137,6 +3138,370 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!
  case 'sipSave':{const cur=ui.sipEdit&&ui.sipEdit!=='new'?ui.sipEdit:'';const r={id:cur,std:xv('sip-std'),goal:xv('sip-goal'),kpi:xv('sip-kpi'),metric:xv('sip-metric'),baseline:xv('sip-base'),target:xv('sip-target'),current:xv('sip-cur'),owner:xv('sip-owner'),due:xv('sip-due'),status:xv('sip-status'),actions:xv('sip-act')};
   if(!r.goal.trim()){toast(x('اكتب الهدف.','Write the goal.'));break}xCall('sipSave',{r},'sef',x('حُفظ الهدف','Goal saved')).then(()=>{ui.sipEdit=null;render()}).catch(()=>{});break}
  case 'sefPdf':xSefPdf();break;
+ }});
+
+/* =====================================================================
+   Teacher tools: camera marking (OMR) · classroom mode · voice notes
+   ===================================================================== */
+(function(){const st=document.createElement('style');st.textContent=`
+.om-key{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}.om-key .q{display:flex;align-items:center;gap:4px}.om-key .q b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.om-key button,.om-ans button{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font-size:.78rem;font-weight:700;padding:0}
+.om-key button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.om-ans{display:flex;flex-wrap:wrap;gap:3px}.om-ans button{border-radius:6px;width:30px;height:28px;font-size:.72rem}
+.om-ans .ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}.om-ans .bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}.om-ans .blank{background:var(--surface-2);color:var(--muted)}.om-ans .multi{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}.om-ans .drop{opacity:.45}
+.om-res{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.om-res img{width:150px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.om-big{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:90;display:grid;place-items:center;padding:12px}.om-big img{max-width:100%;max-height:100%;border-radius:8px}
+.om-drop{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;background:var(--surface)}
+.om-hist{display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:8px}.om-hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:.7rem}.om-hist i{display:block;width:100%;background:var(--teal);border-radius:4px 4px 0 0;min-height:2px}
+.om-dist{display:flex;gap:2px;align-items:flex-end;height:26px}.om-dist i{display:block;width:12px;border-radius:2px 2px 0 0;background:#b9c4c3}.om-dist i.k{background:var(--ok)}
+.cm-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.cm-card{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 8px;text-align:center;cursor:pointer;user-select:none;transition:transform .12s,box-shadow .12s;min-height:104px}
+.cm-card:active{transform:scale(.96)}.cm-card.sel{outline:3px solid var(--teal)}.cm-card.abs{opacity:.4;filter:grayscale(1)}
+.cm-av{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.05rem}
+.cm-nm{font-size:.82rem;font-weight:700;line-height:1.25}.cm-cnt{position:absolute;top:6px;inset-inline-start:6px;display:flex;flex-direction:column;gap:2px;font-size:.68rem;font-weight:800}
+.cm-cnt .p{color:var(--ok)}.cm-cnt .n{color:var(--bad)}.cm-tk{position:absolute;top:6px;inset-inline-end:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}.cm-tk.y{background:var(--ok)}.cm-tk.n{background:var(--bad)}
+.cm-flash{animation:cmF .8s}@keyframes cmF{0%{box-shadow:0 0 0 0 rgba(10,140,90,.7)}100%{box-shadow:0 0 0 18px rgba(10,140,90,0)}}
+.cm-sheet{position:fixed;inset-inline:0;bottom:0;z-index:70;background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);padding:14px 16px 22px;max-height:78vh;overflow:auto}
+.cm-sheet h3{margin:0 0 8px;display:flex;align-items:center;gap:10px}.cm-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 12px}
+.cm-btns button{border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:9px 8px;font-weight:600;font-size:.82rem;text-align:start}
+.cm-btns.pos button{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}.cm-btns.neg button{border-color:#e3b9b4;color:var(--bad);background:var(--bad-soft)}
+.cm-ov{position:fixed;inset:0;z-index:80;background:rgba(6,30,30,.82);display:grid;place-items:center;color:#fff;text-align:center;padding:20px}
+.cm-ov .big{font-size:clamp(2rem,8vw,4.5rem);font-weight:800;line-height:1.2}.cm-ov .sub{opacity:.8;margin-top:8px}
+.cm-timer{position:fixed;top:calc(var(--navh,60px) + 10px);inset-inline-start:50%;transform:translateX(-50%);z-index:75;background:#0e3b3b;color:#fff;border-radius:999px;padding:8px 18px;font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cm-timer.end{background:var(--bad);animation:cmB 1s infinite}@keyframes cmB{50%{opacity:.6}}.cm-timer button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:2px 10px;font-size:.85rem}
+.cm-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;max-width:960px;width:100%;text-align:start}.cm-groups div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+#x-mic{position:fixed;bottom:18px;inset-inline-start:18px;z-index:85;width:52px;height:52px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:1.4rem;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none}
+#x-mic.on{display:block}#x-mic.rec{background:var(--bad);animation:cmB 1s infinite}
+.vm-live{font-size:1.2rem;min-height:2em;margin:10px 0}`;document.head.appendChild(st)})();
+
+/* ---------------------------------------------------------------
+   Shared helpers
+   --------------------------------------------------------------- */
+const tNow=()=>{const m=new Date(Date.now()+4*36e5).getUTCMonth()+1;return m>=8?1:m<=3?2:3};
+const myT=()=>{const m=me();return m&&m.role==='teacher'?m.t:null};
+const myClasses=()=>{const c={};(S.students||[]).forEach(s=>{c[s.grade+'/'+s.section]=1});return Object.keys(c).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))};
+const tmSubs=()=>{const t=myT();return t?t.subjects.slice():(S.subjects||[]).map(z=>z.id)};
+const clsStu=c=>{const [g,s]=String(c).split('/');return (S.students||[]).filter(z=>String(z.grade)===g&&String(z.section)===s)};
+const shortName=s=>{const p=String(sN(s)||'').trim().split(/\s+/);return p.length>2?p[0]+' '+p[p.length-1]:p.join(' ')};
+const arNorm=t=>String(t||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^؀-ۿa-zA-Z0-9\s]/g,' ').toLowerCase().replace(/\s+/g,' ').trim();
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h%360};
+function flushSave(){if(saving){setTimeout(flushSave,700);return}if(dirty)save()}
+
+/* ---------------------------------------------------------------
+   OMR — sheet geometry (mm). Origin = centre of the top-left corner square.
+   --------------------------------------------------------------- */
+const OM={W:180,H:260,F:[[0,0],[180,0],[180,260],[0,260]],ox:15,oy:18,bits:32,cell:[10,5,30]};
+const OML={ar:['أ','ب','ج','د','هـ'],en:['A','B','C','D','E']};
+function omLay(n,opts){const cols=Math.ceil(n/20),rows=Math.ceil(n/cols),Q=[];
+ for(let i=0;i<n;i++){const c=Math.floor(i/rows),r=i%rows,x0=180-62*(c+1)+4,y=50+r*9.6;
+  Q.push({c,num:[x0+55,y],b:Array.from({length:opts},(_,j)=>[x0+46-j*8.5,y]),w:Array.from({length:Math.max(1,opts-1)},(_,j)=>[x0+41.75-j*8.5,y])})}
+ return {Q,cols,rows}}
+const omChk=p=>((Math.imul((p^0x15A5A5)+7,2654435761)>>>0)>>>22)&1023;
+function omBits(code,idx){const p=((code&16383)<<8)|(idx&255);const v=[];for(let i=21;i>=0;i--)v.push((p>>i)&1);const c=omChk(p);for(let i=9;i>=0;i--)v.push((c>>i)&1);return v}
+function omParse(bits){let p=0;for(let i=0;i<22;i++)p=p*2+bits[i];let c=0;for(let i=22;i<32;i++)c=c*2+bits[i];return omChk(p)===c&&(p>>8)>0?{code:p>>8,idx:p&255}:null}
+
+function omSheetHtml(o){const L=omLay(o.n,o.opts),lab=OML[o.labels]||OML.ar,stuM={};(S.students||[]).forEach(s=>stuM[s.id]=s);
+ const P=(x,y)=>`left:${(OM.ox+x).toFixed(2)}mm;top:${(OM.oy+y).toFixed(2)}mm`;
+ const pages=o.sids.map((sid,idx)=>{const s=stuM[sid]||{name:sid},bits=omBits(o.code,idx);
+  return `<section class="pg">${OM.F.map(([x,y])=>`<i class="fd" style="${P(x-4,y-4)}"></i>`).join('')}
+  <div class="hd" style="${P(10,-6)};width:160mm"><div class="sc">${esc(T('school'))} — ${esc(subName(o.subject))} — ${esc(gName(o.grade))}/${esc(o.section)}</div><div class="nm">${esc(s.name)}</div><div class="tt">${esc(o.title)} <span>· ${x('رقم الطالب','Student no.')} ${esc(sid)}</span></div></div>
+  ${bits.map((b,i)=>`<i class="cb${b?' on':''}" style="${P(OM.cell[0]+i*OM.cell[1]-2,OM.cell[2]-2)}"></i>`).join('')}
+  <div class="cl" style="${P(10,34)};width:160mm">${x('رمز الورقة — لا تكتب على الشريط ولا قرب المربعات السوداء','Sheet code — do not write on the strip or near the black squares')}</div>
+  ${Array.from({length:L.cols},(_,c)=>{const q=L.Q.find(z=>z.c===c);return q?q.b.map(([x],j)=>`<b class="lh" style="${P(x-3,41)}">${lab[j]}</b>`).join(''):''}).join('')}
+  ${L.Q.map((q,i)=>`<b class="qn" style="${P(q.num[0]-4,q.num[1]-2.6)}">${i+1}</b>${q.b.map(([x,y])=>`<i class="bb" style="${P(x-2.8,y-2.8)}"></i>`).join('')}`).join('')}
+  <div class="ins" style="${P(8,246)};width:164mm">${x('ظلّل دائرة واحدة فقط لكل سؤال تظليلًا كاملًا داكنًا. لتغيير إجابة امسحها جيدًا. لا تطوِ الورقة.','Fill exactly one circle per question, fully and darkly. Erase cleanly to change an answer. Do not fold the sheet.')}</div></section>`}).join('');
+ return `<!DOCTYPE html><html lang="${LANG==='en'?'en':'ar'}" dir="${LANG==='en'?'ltr':'rtl'}"><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>
+ @page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#888}
+ .bar{position:sticky;top:0;background:#0e3b3b;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;z-index:2}.bar button{background:#f2c14e;border:0;border-radius:8px;padding:7px 16px;font-weight:700;cursor:pointer}
+ .pg{position:relative;width:210mm;height:297mm;background:#fff;margin:10mm auto;overflow:hidden;page-break-after:always}
+ .pg i,.pg b,.pg div{position:absolute}.fd{width:8mm;height:8mm;background:#000}.cb{width:4mm;height:4mm}.cb.on{background:#000}
+ .bb{width:5.6mm;height:5.6mm;border:.3mm solid #222;border-radius:50%}.qn{width:8mm;text-align:center;font-size:3.4mm;font-weight:700}.lh{width:6mm;text-align:center;font-size:3.2mm;color:#333}
+ .hd{text-align:center}.hd .sc{position:static;font-size:3mm;color:#444}.hd .nm{position:static;font-size:5.2mm;font-weight:800;margin-top:.6mm}.hd .tt{position:static;font-size:3.4mm}.hd span{color:#555}
+ .cl{text-align:center;font-size:2.6mm;color:#666}.ins{text-align:center;font-size:3mm;color:#333}
+ @media print{body{background:#fff}.bar{display:none}.pg{margin:0}}</style></head><body><div class="bar"><button onclick="print()">${x('طباعة','Print')}</button><span>${x(`${o.sids.length} ورقة — اطبع بحجم A4 وبدون تصغير أو هوامش إن أمكن.`,`${o.sids.length} sheets — print on A4, ideally without scaling or margins.`)}</span></div>${pages}</body></html>`}
+
+/* ---------- image analysis ---------- */
+function omH(src,dst){const A=[],B=[];for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v)}
+ for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[B[c],B[p]]=[B[p],B[c]];if(Math.abs(A[c][c])<1e-12)return null;
+  for(let r=0;r<8;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];B[r]-=f*B[c]}}
+ const h=B.map((b,i)=>b/A[i][i]);return (x,y)=>{const w=h[6]*x+h[7]*y+1;return [(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w]}}
+async function omLoad(file){const url=URL.createObjectURL(file);try{const im=new Image();im.decoding='async';await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});return im}finally{setTimeout(()=>URL.revokeObjectURL(url),4000)}}
+function omGray(im,max){const k=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));const W=Math.round((im.naturalWidth||im.width)*k),H=Math.round((im.naturalHeight||im.height)*k);
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data,G=new Uint8Array(W*H);
+ for(let i=0,j=0;i<G.length;i++,j+=4)G[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;return {G,W,H,c}}
+function omBlobs({G,W,H}){const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=G[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+r}}
+ const R=Math.max(8,Math.round(Math.max(W,H)/16)),B=new Uint8Array(W*H);
+ for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);for(let x=0;x<W;x++){const x0=Math.max(0,x-R),x1=Math.min(W,x+R+1);const s=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0];const m=s/((y1-y0)*(x1-x0));B[y*W+x]=G[y*W+x]<m*0.72&&G[y*W+x]<150?1:0}}
+ const L=new Int32Array(W*H),out=[],st=new Int32Array(W*H);let lab=0;
+ for(let i=0;i<W*H;i++){if(!B[i]||L[i])continue;lab++;let sp=0,n=0,x0=W,x1=0,y0=H,y1=0,sx=0,sy=0;st[sp++]=i;L[i]=lab;
+  while(sp){const p=st[--sp],x=p%W,y=(p-x)/W;n++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   if(x>0&&B[p-1]&&!L[p-1]){L[p-1]=lab;st[sp++]=p-1}if(x<W-1&&B[p+1]&&!L[p+1]){L[p+1]=lab;st[sp++]=p+1}if(y>0&&B[p-W]&&!L[p-W]){L[p-W]=lab;st[sp++]=p-W}if(y<H-1&&B[p+W]&&!L[p+W]){L[p+W]=lab;st[sp++]=p+W}}
+  const bw=x1-x0+1,bh=y1-y0+1,M=Math.max(W,H);
+  if(bw>=M*0.01&&bh>=M*0.01&&bw<=M*0.1&&bh<=M*0.1&&bw/bh>0.6&&bw/bh<1.67&&n/(bw*bh)>0.82)out.push({x:sx/n,y:sy/n,a:n,s:Math.sqrt(n)})}
+ return out}
+function omQuads(cands){cands=cands.sort((a,b)=>b.a-a.a).slice(0,14);const out=[];
+ for(let a=0;a<cands.length;a++)for(let b=a+1;b<cands.length;b++)for(let c=b+1;c<cands.length;c++)for(let d=c+1;d<cands.length;d++){
+  const P=[cands[a],cands[b],cands[c],cands[d]],ms=P.map(p=>p.s),mn=Math.min(...ms),mx=Math.max(...ms);if(mx>mn*1.8)continue;
+  const cx=P.reduce((s,p)=>s+p.x,0)/4,cy=P.reduce((s,p)=>s+p.y,0)/4;P.sort((p,q)=>Math.atan2(p.y-cy,p.x-cx)-Math.atan2(q.y-cy,q.x-cx));
+  const dd=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),sd=[dd(P[0],P[1]),dd(P[1],P[2]),dd(P[2],P[3]),dd(P[3],P[0])];
+  const r1=Math.min(sd[0],sd[2])/Math.max(sd[0],sd[2]),r2=Math.min(sd[1],sd[3])/Math.max(sd[1],sd[3]);if(r1<0.6||r2<0.6)continue;
+  const asp=(sd[0]+sd[2])/(sd[1]+sd[3]),want=180/260;if(!((asp>want*0.7&&asp<want*1.4)||(1/asp>want*0.7&&1/asp<want*1.4)))continue;
+  let area=0;for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4];area+=p.x*q.y-q.x*p.y}area=Math.abs(area)/2;
+  const side=Math.sqrt(area/(180*260))*8;if(mn<side*0.45||mx>side*2.2)continue;
+  out.push({P,area})}
+ return out.sort((a,b)=>b.area-a.area).slice(0,4)}
+function omSampler(img){const {G,W,H}=img;return (map,mx,my,rmm)=>{const [cx,cy]=map(mx,my),[ax,ay]=map(mx+1,my),[bx,by]=map(mx,my+1);const sc=(Math.hypot(ax-cx,ay-cy)+Math.hypot(bx-cx,by-cy))/2,r=Math.max(1,rmm*sc);
+ let s=0,n=0;const r2=r*r;for(let y=Math.floor(cy-r);y<=cy+r;y++){if(y<0||y>=H)continue;for(let x=Math.floor(cx-r);x<=cx+r;x++){if(x<0||x>=W)continue;if((x-cx)*(x-cx)+(y-cy)*(y-cy)>r2)continue;s+=G[y*W+x];n++}}return n?s/n:255}}
+async function omRead(file,sheets){const im=await omLoad(file);const big=omGray(im,1800),small=omGray(im,900),k=big.W/small.W;
+ const quads=omQuads(omBlobs(small));if(!quads.length)return {err:'nocorner'};
+ const samp=omSampler(big);let best=null;
+ for(const q of quads){const pts=q.P.map(p=>[p.x*k,p.y*k]);
+  for(let rot=0;rot<4;rot++){const src=OM.F.map((_,i)=>OM.F[(i+rot)%4]),map=omH(src,pts);if(!map)continue;
+   const black=OM.F.map(([x,y])=>samp(map,x,y,2)).reduce((a,b)=>a+b,0)/4;const white=[[30,38],[150,38],[90,40]].map(([x,y])=>samp(map,x,y,1.5)).sort((a,b)=>a-b)[1];
+   if(white-black<40)continue;
+   const bits=Array.from({length:32},(_,i)=>(white-samp(map,OM.cell[0]+i*OM.cell[1],OM.cell[2],1.2))/(white-black)>0.5?1:0),id=omParse(bits);
+   const sh=id&&sheets.find(o=>o.code===id.code);
+   const cand={map,black,white,id,sh,pts,rot};
+   if(id){best=cand;break}
+   if(!best){const tl=map(0,0);if(tl[0]+tl[1]<=Math.min(...pts.map(p=>p[0]+p[1]))+1)best=cand}}
+  if(best&&best.id)break}
+ if(!best)return {err:'nocorner'};
+ return {...best,big,im}}
+function omGrade(r,o){const L=omLay(o.n,o.opts),samp=omSampler(r.big),{map,black}=r;const ans=[],dk=[];
+ L.Q.forEach(q=>{const ws=q.w.map(([x,y])=>samp(map,x,y,0.7)).sort((a,b)=>a-b),white=Math.max(ws[ws.length-1],black+40);
+  const d=q.b.map(([x,y])=>Math.max(0,Math.min(1,(white-samp(map,x,y,1.45))/(white-black))));dk.push(d);
+  const ord=d.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]);const m1=ord[0],m2=ord[1]||[0,-1];
+  ans.push(m1[0]<0.3?'-':(m2[0]>=0.3&&m2[0]>=m1[0]*0.6)?'*':String(m1[1]))});
+ return {a:ans.join(''),dk}}
+function omThumb(r,o,a){const im=r.im,k=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
+ const s=c.width/r.big.W,L=omLay(o.n,o.opts);g.lineWidth=2;
+ L.Q.forEach((q,i)=>{const kk=o.key[i],v=a[i];q.b.forEach(([x,y],j)=>{const [px,py]=r.map(x,y);const mine=v===String(j),isKey=kk===String(j);if(!mine&&!isKey)return;
+  g.beginPath();g.arc(px*s,py*s,Math.max(3,8*s*r.big.W/1200),0,7);g.strokeStyle=mine&&isKey?'#0a9a5a':mine?'#d33':'#0a9a5a';g.setLineDash(mine?[]:[3,3]);g.stroke()})});
+ g.setLineDash([]);g.strokeStyle='#1b7fd1';g.lineWidth=3;g.beginPath();r.pts.forEach(([x,y],i)=>{i?g.lineTo(x*s,y*s):g.moveTo(x*s,y*s)});g.closePath();g.stroke();
+ return c.toDataURL('image/jpeg',.72)}
+
+/* ---------- OMR state & scoring ---------- */
+let OMQ={};
+const omSheet=()=>{const d=XD['omr|'+xTok()];return d&&d.list?d.list.find(z=>z.id===ui.omId):null};
+function omScore(o,a){let c=0,t=0;for(let i=0;i<o.n;i++){const k=o.key[i];if(k==='-'||k===undefined)continue;t++;if(a[i]===k)c++}return {c,t,score:Math.round(c*o.pts*100)/100,max:t*o.pts,pct:t?Math.round(c*1000/t)/10:0}}
+async function omWrite(o,items){if(!o.target)return 0;const T0=myT();
+ if(o.target.startsWith('res:')){const f=o.target.slice(4);await api('resSave',{token:SESS.token,subject:o.subject,rows:items.map(it=>[it.sid,f,omScore(o,it.a).pct])});return items.length}
+ let aid=o.target.slice(3),a=(S.assessments||[]).find(z=>z.id===aid);const max=omScore(o,'').max||o.n*o.pts;
+ if(aid==='new'||!a){aid='a'+Date.now().toString(36)+uid();a={id:aid,term:o.term,subject:o.subject,grade:+o.grade,name:o.title,max,tid:T0?T0.id:''};S.assessments.push(a);
+  const r=await api('omrSave',{token:SESS.token,r:Object.assign({},o,{target:'gb:'+aid,sids:undefined,scans:undefined})});XD['omr|'+xTok()]={list:r.list}}
+ else if(+a.max!==max){a.max=max}
+ items.forEach(it=>{const sc=omScore(o,it.a).score;(S.scores[it.sid]=S.scores[it.sid]||{})[aid]=Math.min(+a.max,sc)});touch();await save();return items.length}
+
+/* ---------- OMR screens ---------- */
+function xOmr(){const d=xGet('omr','omrList');if(!d)return xErr(XD['omr|'+xTok()])||xLoading();const v=ui.omV||'list',o=omSheet();
+ if(v==='edit')return omEdit(d);if(v==='scan'&&o)return omScan(o);if(v==='res'&&o)return omRes(o);
+ return `<div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,var(--teal-soft),var(--surface))"><div class="row between" style="gap:12px;flex-wrap:wrap"><div><h3 style="margin:0 0 4px">${x('صحّح الاختبار بكاميرا جوالك','Mark tests with your phone camera')}</h3><p class="small muted" style="margin:0;max-width:640px">${x('١) أنشئ الاختبار وأدخل مفتاح الإجابة. ٢) اطبع ورقة إجابة لكل طالب فيها اسمه ورمزه. ٣) بعد الاختبار صوّر الأوراق؛ تُصحَّح فورًا وتُرصد الدرجة في سجل الدرجات أو تحليل النتائج، مع تحليل لكل سؤال.','1) Create the test and enter the answer key. 2) Print an answer sheet for each student with his name and code. 3) After the test, photograph the sheets: they are marked instantly and the mark goes to the gradebook or results, with an analysis of every question.')}</p></div><button class="btn teal" data-xa="omNew">+ ${x('اختبار جديد','New test')}</button></div></div>
+ ${d.list.length?`<div class="stack">${d.list.map(o=>{const n=Object.keys(o.scans).length;return `<div class="x-card"><div class="x-meta"><b>${esc(o.title)}</b><span class="small muted">${esc(subName(o.subject))} · ${esc(gShort(o.grade))}/${esc(o.section)} · ${o.n} ${x('سؤالًا','questions')} · ${x('الفصل','Term')} ${o.term}</span><span class="chip ${n>=o.sids.length?'ok':''}">${x('صُحّح','Marked')} ${n}/${o.sids.length}</span>${o.key.includes('-')?`<span class="chip warn">${x('مفتاح ناقص','Key incomplete')}</span>`:''}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm teal" data-xa="omScanGo" data-v="${o.id}">📷 ${x('تصحيح','Mark')}</button><button class="btn sm line" data-xa="omPrint" data-v="${o.id}">🖨 ${x('طباعة الأوراق','Print sheets')}</button><button class="btn sm line" data-xa="omResGo" data-v="${o.id}">📊 ${x('النتائج والتحليل','Results & analysis')}</button><button class="btn sm line" data-xa="omEdit" data-v="${o.id}">${x('تعديل','Edit')}</button>${cbtnX('omDel:'+o.id,x('حذف','Delete'))}</div></div>`}).join('')}</div>`:`<div class="empty">${x('لا توجد اختبارات بعد.','No tests yet.')}</div>`}`}
+function omEdit(d){const cur=ui.omId&&d.list.find(z=>z.id===ui.omId);const f=ui.omF||(ui.omF=cur?{title:cur.title,cls:cur.grade+'/'+cur.section,subject:cur.subject,n:cur.n,opts:cur.opts,labels:cur.labels,pts:cur.pts,term:cur.term,target:cur.target,key:cur.key}:{title:'',cls:myClasses()[0]||'',subject:tmSubs()[0]||'',n:10,opts:4,labels:'ar',pts:1,term:tNow(),target:'gb:new',key:''});
+ const lab=OML[f.labels]||OML.ar,n=Math.max(1,Math.min(60,+f.n||1)),opts=+f.opts;f.key=(f.key||'').slice(0,n).padEnd(n,'-');
+ const [g]=String(f.cls).split('/');const asms=(S.assessments||[]).filter(a=>a.subject===f.subject&&String(a.grade)===g&&+a.term===+f.term);
+ const sel=(id,val,opts2)=>`<select class="inp" id="${id}" data-xa="omF">${opts2.map(([k,l])=>`<option value="${esc(k)}"${String(val)===String(k)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+ return `<div class="card stack" style="border-top:4px solid var(--teal)"><h3>${cur?x('تعديل الاختبار','Edit test'):x('اختبار جديد','New test')}</h3>
+ ${cur&&Object.keys(cur.scans).length?`<p class="small" style="color:var(--warn)">${x('صُحّحت أوراق لهذا الاختبار. تعديل المفتاح يعيد حساب الدرجات؛ اعتمدها من «النتائج والتحليل».','Sheets were already marked. Changing the key recalculates marks; confirm them from “Results & analysis”.')}</p>`:''}
+ <div class="x-form"><div class="half"><label for="om-title">${x('اسم الاختبار','Test name')}</label><input class="inp" id="om-title" data-xa="omF" dir="auto" value="${esc(f.title)}" placeholder="${x('مثال: اختبار قصير — الوحدة الثالثة','e.g. Quiz — Unit 3')}"></div>
+ <div><label for="om-cls">${x('الشعبة','Class')}</label>${sel('om-cls',f.cls,myClasses().map(c=>[c,gShort(c.split('/')[0])+'/'+c.split('/')[1]]))}</div>
+ <div><label for="om-subject">${x('المادة','Subject')}</label>${sel('om-subject',f.subject,tmSubs().map(s=>[s,subName(s)]))}</div>
+ <div><label for="om-n">${x('عدد الأسئلة','Questions')}</label><input class="inp ltr" type="number" min="1" max="60" id="om-n" data-xa="omF" value="${n}"></div>
+ <div><label for="om-opts">${x('عدد الخيارات','Choices')}</label>${sel('om-opts',opts,[[2,'2'],[3,'3'],[4,'4'],[5,'5']])}</div>
+ <div><label for="om-labels">${x('رموز الخيارات','Choice letters')}</label>${sel('om-labels',f.labels,[['ar','أ ب ج د'],['en','A B C D']])}</div>
+ <div><label for="om-pts">${x('درجة السؤال','Marks per question')}</label><input class="inp ltr" type="number" step="0.25" min="0.25" id="om-pts" data-xa="omF" value="${esc(f.pts)}"></div>
+ <div><label for="om-term">${x('الفصل','Term')}</label>${sel('om-term',f.term,[[1,termName(1)],[2,termName(2)],[3,termName(3)]])}</div>
+ <div class="half" style="grid-column:span 3"><label for="om-target">${x('أين تُرصد الدرجة؟','Where does the mark go?')}</label>${sel('om-target',f.target,[['gb:new',x('تقييم جديد في سجل الدرجات بنفس اسم الاختبار','A new gradebook assessment named after the test')]].concat(asms.map(a=>['gb:'+a.id,x('سجل الدرجات: ','Gradebook: ')+a.name+' ('+a.max+')'])).concat(RES_FIELDS_X.map(z=>['res:'+z,x('تحليل النتائج (نسبة مئوية): ','Results analysis (percentage): ')+rfName(z,true)])).concat([['',x('لا تُرصد — تصحيح وتحليل فقط','Do not record — marking and analysis only')]]))}</div></div>
+ <div><div class="row between" style="margin:10px 0 6px"><b>${x('مفتاح الإجابة','Answer key')}</b><span class="small muted">${x(`حُدّد ${f.key.replace(/-/g,'').length} من ${n}`,`${f.key.replace(/-/g,'').length} of ${n} set`)} — ${x('اضغط الإجابة الصحيحة لكل سؤال، واضغطها ثانية لإلغاء السؤال من الحساب.','tap the right answer; tap again to drop the question.')}</span></div>
+ <div class="om-key">${Array.from({length:n},(_,i)=>`<div class="q"><b>${i+1}</b>${Array.from({length:opts},(_,j)=>`<button type="button" data-xa="omK" data-v="${i}|${j}" aria-pressed="${f.key[i]===String(j)}" aria-label="${x('السؤال','Question')} ${i+1}: ${lab[j]}">${lab[j]}</button>`).join('')}</div>`).join('')}</div></div>
+ <div class="row" style="gap:8px"><button class="btn teal" data-xa="omSave">${x('حفظ الاختبار','Save test')}</button><button class="btn line" data-xa="omBack">${x('إلغاء','Cancel')}</button></div></div>`}
+function omAnsStrip(o,a,qi){const lab=OML[o.labels]||OML.ar;return `<div class="om-ans">${Array.from({length:o.n},(_,i)=>{const v=a[i],k=o.key[i],cls=k==='-'?'drop':v==='*'?'multi':v==='-'?'blank':v===k?'ok':'bad';return `<button type="button" class="${cls}" data-xa="omFix" data-v="${qi}|${i}" title="${x('السؤال','Q')} ${i+1}">${i+1}<br>${v==='*'?'✱':v==='-'?'·':lab[+v]}</button>`}).join('')}</div>`}
+function omScan(o){const q=OMQ[o.id]=OMQ[o.id]||[],stuM={};(S.students||[]).forEach(s=>stuM[s.id]=s);const done=Object.keys(o.scans).length,pend=q.filter(r=>r.sid&&!r.err).length,busy=q.some(r=>r.busy);
+ const rows=q.map((r,qi)=>{if(r.busy)return `<div class="x-card"><span class="small">⏳ ${x('جارٍ تحليل الصورة…','Reading the photo…')} ${esc(r.name)}</span></div>`;
+  if(r.err)return `<div class="x-card" style="--c:var(--bad)"><b>${esc(r.name)}</b><span class="small" style="color:var(--bad)">${esc({nocorner:x('لم تظهر المربعات السوداء الأربعة. صوّر الورقة كاملة من الأعلى على سطح فاتح وبإضاءة جيدة.','The four black corner squares were not found. Photograph the whole sheet from above, on a plain surface, in good light.'),other:x('هذه ورقة اختبار آخر','This sheet belongs to another test'),fail:x('تعذّرت قراءة الصورة','Could not read the image')}[r.err]||r.err)}</span><button class="btn sm line" data-xa="omRm" data-v="${qi}">${x('إزالة','Remove')}</button></div>`;
+  const sc=omScore(o,r.a),flags=(r.a.match(/\*/g)||[]).length,blank=(r.a.match(/-/g)||[]).length;
+  return `<div class="x-card" style="--c:${r.saved?'var(--ok)':r.sid?'var(--teal)':'var(--warn)'}"><div class="om-res"><img src="${r.thumb}" alt="" data-xa="omBig" data-v="${qi}"><div class="stack" style="flex:1;min-width:240px;gap:6px">
+  <div class="x-meta"><select class="inp" data-xa="omSid" data-v="${qi}" style="max-width:260px">${r.sid?'':`<option value="">${x('— اختر الطالب —','— choose the student —')}</option>`}${o.sids.map(id=>`<option value="${esc(id)}"${id===r.sid?' selected':''}>${esc(sN(stuM[id]||{name:id}))}</option>`).join('')}</select>
+  <b class="num" style="font-size:1.3rem">${sc.score}/${sc.max}</b><span class="chip">${sc.pct}%</span>${r.auto?'':`<span class="chip warn">${x('الرمز غير مقروء: تأكد من الاسم','Code unreadable: check the name')}</span>`}${flags?`<span class="chip warn">${flags} ${x('بأكثر من إجابة','with several marks')}</span>`:''}${blank?`<span class="chip">${blank} ${x('بلا إجابة','blank')}</span>`:''}${r.saved?`<span class="chip ok">${x('محفوظ','Saved')}</span>`:''}${o.scans[r.sid]&&!r.saved?`<span class="chip warn">${x('سيستبدل تصحيحًا سابقًا','Replaces an earlier marking')}</span>`:''}<button class="btn sm line" data-xa="omRm" data-v="${qi}" style="margin-inline-start:auto">${x('إزالة','Remove')}</button></div>
+  ${omAnsStrip(o,r.a,qi)}</div></div></div>`}).join('');
+ return `<div class="row between" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><div><button class="btn sm line" data-xa="omBack">→ ${x('الاختبارات','Tests')}</button> <b style="margin-inline-start:8px">${esc(o.title)}</b> <span class="small muted">${esc(gShort(o.grade))}/${esc(o.section)} · ${esc(subName(o.subject))}</span></div><span class="chip">${x('محفوظ','Saved')} ${done}/${o.sids.length}</span></div>
+ ${o.key.replace(/-/g,'').length?'':`<div class="empty" style="color:var(--warn)">${x('لم يُدخل مفتاح الإجابة بعد؛ سيظهر التصحيح بلا درجات حتى تكمله.','No answer key yet; marks stay empty until it is filled in.')}</div>`}
+ <div class="om-drop"><div style="font-size:2.2rem">📷</div><p style="margin:6px 0 12px">${x('صوّر كل ورقة كاملة من الأعلى بحيث تظهر المربعات السوداء الأربعة في الزوايا. يمكنك أيضًا اختيار صور كثيرة دفعة واحدة.','Photograph each whole sheet from above so the four black corner squares show. You can also pick many photos at once.')}</p>
+ <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><label class="btn teal">📸 ${x('تصوير ورقة','Take a photo')}<input type="file" accept="image/*" capture="environment" data-xa="omFiles" hidden></label><label class="btn line">🖼 ${x('اختيار صور','Choose photos')}<input type="file" accept="image/*" multiple data-xa="omFiles" hidden id="om-files"></label></div></div>
+ ${q.length?`<div class="row between" style="margin:14px 0 8px;gap:8px;flex-wrap:wrap"><b>${x('الأوراق المصحّحة الآن','Sheets marked now')} (${q.length})</b><span class="row" style="gap:6px"><button class="btn sm line" data-xa="omClear">${x('مسح القائمة','Clear list')}</button><button class="btn teal" data-xa="omCommit" ${pend&&!busy?'':'disabled'}>${x(`حفظ ورصد ${pend} درجة`,`Save and record ${pend} marks`)}</button></span></div><p class="small muted" style="margin:0 0 8px">${x('اضغط أي سؤال لتصحيح قراءته يدويًا. الأخضر صحيح، الأحمر خطأ، البرتقالي أكثر من إجابة.','Tap any question to correct its reading. Green right, red wrong, orange several marks.')}</p><div class="stack">${rows}</div>`:''}
+ ${ui.omBig!=null&&q[ui.omBig]?`<div class="om-big" data-xa="omBig" data-v=""><img src="${q[ui.omBig].thumb}" alt=""></div>`:''}`}
+function omStats(o){const stuM={};(S.students||[]).forEach(s=>stuM[s.id]=s);const rows=Object.entries(o.scans).map(([sid,a])=>({sid,a,...omScore(o,a)})).sort((p,q)=>q.score-p.score);
+ const N=rows.length,g=Math.max(1,Math.round(N*0.27)),top=rows.slice(0,g),bot=rows.slice(-g);
+ const items=Array.from({length:o.n},(_,i)=>{const k=o.key[i],cnt=Array(o.opts).fill(0);let blank=0,multi=0;rows.forEach(r=>{const v=r.a[i];if(v==='-')blank++;else if(v==='*')multi++;else cnt[+v]++});
+  const pc=N?rows.filter(r=>r.a[i]===k).length/N:0,pt=top.filter(r=>r.a[i]===k).length/top.length,pb=bot.filter(r=>r.a[i]===k).length/bot.length,D=N>=4?pt-pb:null;
+  const wrong=cnt.map((c,j)=>[c,j]).filter(z=>String(z[1])!==k).sort((p,q)=>q[0]-p[0])[0];
+  const flags=[];if(k==='-')flags.push(['drop',x('مُلغى','Dropped')]);else{if(pc<0.3)flags.push(['hard',x('صعب جدًا','Very hard')]);if(pc>0.9)flags.push(['easy',x('سهل جدًا','Very easy')]);if(D!==null&&D<0)flags.push(['neg',x('تمييز سالب: راجع السؤال','Negative discrimination: check the question')]);else if(D!==null&&D<0.2)flags.push(['low',x('تمييز ضعيف','Weak discrimination')]);if(wrong&&N&&wrong[0]/N>pc&&wrong[0]/N>=0.4)flags.push(['key',x('اختيار خاطئ شائع: تحقق من المفتاح','Popular wrong choice: check the key')])}
+  return {i,k,cnt,blank,multi,pc,D,wrong,flags}});
+ return {rows,items,N,stuM}}
+function omRes(o){const {rows,items,N,stuM}=omStats(o),lab=OML[o.labels]||OML.ar;const max=omScore(o,'').max;
+ const bins=Array(10).fill(0);rows.forEach(r=>{bins[Math.min(9,Math.floor(r.pct/10))]++});const bm=Math.max(1,...bins);const avg=N?Math.round(rows.reduce((s,r)=>s+r.pct,0)/N):0;
+ const missing=o.sids.filter(id=>!o.scans[id]);
+ return `<div class="row between" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><div><button class="btn sm line" data-xa="omBack">→ ${x('الاختبارات','Tests')}</button> <b style="margin-inline-start:8px">${esc(o.title)}</b></div><span class="row" style="gap:6px"><button class="btn sm line" data-xa="omRePost" ${N&&o.target?'':'disabled'}>${x('إعادة رصد كل الدرجات','Re-record every mark')}</button><button class="btn sm teal" data-xa="omPdf">${x('طباعة التحليل / PDF','Print analysis / PDF')}</button></span></div>
+ ${N?`<div class="x-tiles"><div><b class="num">${N}/${o.sids.length}</b><span>${x('ورقة مصحّحة','Sheets marked')}</span></div><div><b class="num">${avg}%</b><span>${x('المتوسط','Average')}</span></div><div><b class="num">${Math.round(rows.filter(r=>r.pct>=60).length*100/N)}%</b><span>${x('نسبة 60% فأكثر','At 60%+')}</span></div><div><b class="num">${items.filter(z=>z.flags.some(f=>f[0]==='key'||f[0]==='neg')).length}</b><span>${x('سؤال يحتاج مراجعة','Questions to review')}</span></div></div>
+ <div class="card" style="margin-bottom:12px"><b>${x('توزيع الدرجات','Mark distribution')}</b><div class="om-hist">${bins.map((b,i)=>`<div><span class="num">${b||''}</span><i style="height:${b*90/bm}px"></i><span class="num muted">${i*10}</span></div>`).join('')}</div></div>
+ <div class="card" style="margin-bottom:12px"><b>${x('تحليل الأسئلة','Question analysis')}</b><p class="small muted" style="margin:4px 0 8px">${x('نسبة الإجابة الصحيحة، وتوزيع الاختيارات (الأخضر هو الصحيح)، ومعامل التمييز: الفرق بين أعلى 27% وأدنى 27% من الطلاب في الإجابة الصحيحة (0.3 فأعلى جيد).','Share answering correctly, how choices were spread (green is the key), and the discrimination index: the gap between the top and bottom 27% of students (0.3+ is good).')}</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>${x('المفتاح','Key')}</th><th>${x('أجاب صح','Correct')}</th><th>${x('الاختيارات','Choices')}</th><th>${x('التمييز','Discrimination')}</th><th>${x('ملاحظة','Note')}</th></tr></thead><tbody>
+ ${items.map(z=>{const m=Math.max(1,...z.cnt);return `<tr><td class="num">${z.i+1}</td><td><b>${z.k==='-'?'—':lab[+z.k]}</b></td><td class="num"><span class="x-pct ${z.pc>=0.7?'p2':z.pc>=0.4?'p1':'p0'}">${Math.round(z.pc*100)}%</span></td><td><div class="om-dist" title="${z.cnt.map((c,j)=>lab[j]+': '+c).join(' · ')}">${z.cnt.map((c,j)=>`<i class="${String(j)===z.k?'k':''}" style="height:${4+c*22/m}px"></i>`).join('')}</div><small class="muted">${z.cnt.map((c,j)=>lab[j]+' '+c).join(' · ')}${z.blank?' · '+x('فارغ','blank')+' '+z.blank:''}</small></td><td class="num">${z.D===null?'—':z.D.toFixed(2)}</td><td class="small">${z.flags.map(f=>`<span class="x-why ${f[0]==='key'||f[0]==='neg'?'k-low':f[0]==='hard'||f[0]==='low'?'k-inc':''}">${esc(f[1])}</span>`).join('')}${z.flags.some(f=>f[0]==='key')&&z.wrong?`<div class="small muted">${x('الأكثر اختيارًا:','Most chosen:')} ${lab[z.wrong[1]]}</div>`:''}</td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="card"><b>${x('درجات الطلاب','Students’ marks')}</b><div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>${x('الطالب','Student')}</th><th>${x('الدرجة','Mark')}</th><th>%</th><th>${x('الإجابات','Answers')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(sN(stuM[r.sid]||{name:r.sid}))}</td><td class="num"><b>${r.score}/${max}</b></td><td class="num">${r.pct}%</td><td>${omAnsStrip(o,r.a,-1)}</td></tr>`).join('')}</tbody></table></div>
+ ${missing.length?`<p class="small muted">${x('لم تُصحَّح أوراقهم بعد:','Not marked yet:')} ${missing.map(id=>esc(sN(stuM[id]||{name:id}))).join('، ')}</p>`:''}</div>`:`<div class="empty">${x('لم تُصحَّح أي ورقة بعد.','No sheets marked yet.')}</div>`}`}
+function omPdf(o){const {rows,items,N,stuM}=omStats(o),lab=OML[o.labels]||OML.ar,max=omScore(o,'').max;
+ openPrint(pdfDoc(x('تحليل نتائج اختبار','Test results analysis'),`<h2>${esc(o.title)}</h2><table class="kv"><tr><td>${x('المادة','Subject')}</td><td>${esc(subName(o.subject))}</td></tr><tr><td>${x('الشعبة','Class')}</td><td>${esc(gShort(o.grade))}/${esc(o.section)}</td></tr><tr><td>${x('الأوراق المصحّحة','Sheets marked')}</td><td>${N}/${o.sids.length}</td></tr><tr><td>${x('المتوسط','Average')}</td><td>${N?Math.round(rows.reduce((s,r)=>s+r.pct,0)/N):0}%</td></tr></table>
+ <h2>${x('تحليل الأسئلة','Question analysis')}</h2><table class="kv"><tr><th>#</th><th>${x('المفتاح','Key')}</th><th>${x('صحيح','Correct')}</th><th>${x('الاختيارات','Choices')}</th><th>${x('التمييز','Discr.')}</th><th>${x('ملاحظة','Note')}</th></tr>${items.map(z=>`<tr><td>${z.i+1}</td><td>${z.k==='-'?'—':lab[+z.k]}</td><td>${Math.round(z.pc*100)}%</td><td>${z.cnt.map((c,j)=>lab[j]+' '+c).join(' · ')}</td><td>${z.D===null?'—':z.D.toFixed(2)}</td><td>${z.flags.map(f=>esc(f[1])).join('، ')}</td></tr>`).join('')}</table>
+ <h2>${x('درجات الطلاب','Students’ marks')}</h2><table class="kv">${rows.map(r=>`<tr><td>${esc(sN(stuM[r.sid]||{name:r.sid}))}</td><td>${r.score}/${max} (${r.pct}%)</td></tr>`).join('')}</table>`,{print:true,fname:'Test_'+o.title}))}
+async function omFiles(files){const o=omSheet();if(!o)return;const d=XD['omr|'+xTok()],q=OMQ[o.id]=OMQ[o.id]||[];
+ for(const file of files){const r={name:file.name||x('صورة','photo'),busy:true};q.unshift(r);render();await new Promise(z=>setTimeout(z,30));
+  try{const res=await omRead(file,d.list);if(res.err){r.err=res.err}else if(res.sh&&res.sh.id!==o.id){r.err='other'}else{const gr=omGrade(res,o);r.a=gr.a;r.auto=!!(res.id&&res.sh);r.sid=r.auto?o.sids[res.id.idx]||'':'';r.thumb=omThumb(res,o,gr.a);
+   const dup=q.findIndex((z,i)=>z!==r&&z.sid&&z.sid===r.sid&&!z.saved);if(dup>=0)q.splice(dup,1)}}
+  catch(e){r.err='fail'}r.busy=false;render()}}
+
+/* ---------------------------------------------------------------
+   Classroom mode
+   --------------------------------------------------------------- */
+const CM={abs:{},tk:{},mode:'',bag:[],sel:'',timer:null,flash:''};
+const cmKey=()=>'mirsad-seat:'+(myT()?myT().id:'m')+':'+ui.cmCls;
+function cmOrder(){const list=clsStu(ui.cmCls);let ord=[];try{ord=JSON.parse(localStorage.getItem(cmKey())||'[]')}catch(e){}
+ const m={};list.forEach(s=>m[s.id]=s);const out=ord.filter(id=>m[id]).map(id=>m[id]);list.sort((a,b)=>sN(a).localeCompare(sN(b))).forEach(s=>{if(!out.includes(s))out.push(s)});return out}
+const cmToday=(sid)=>{const d=dubaiDay();let p=0,n=0;(S.incidents||[]).forEach(i=>{if(i.sid===sid&&i.date===d&&i.subject===ui.cmSub){if(+i.type>300)p++;else n++}});return {p,n}};
+function cmRec(sid,type,note){const t=myT();S.incidents=S.incidents||[];S.incidents.push({id:'i'+Date.now().toString(36)+uid(),sid,date:dubaiDay(),time:dubaiTime(),term:ui.cmTerm||tNow(),subject:ui.cmSub,type:+type,tid:t?t.id:'',note:note||''});
+ CM.flash=sid;touch();render();const s=stu(sid);toast((+type>300?'⭐ ':'⚠ ')+btName(+type)+' — '+shortName(s));flushSave();setTimeout(()=>{CM.flash='';},900)}
+function xClassMode(){const cls=myClasses(),subs=tmSubs();if(!cls.includes(ui.cmCls))ui.cmCls=cls[0]||'';if(!subs.includes(ui.cmSub))ui.cmSub=subs[0]||'';
+ if(!ui.cmCls)return `<div class="empty">${x('لا توجد شعب مسندة إليك.','No classes are assigned to you.')}</div>`;
+ const list=cmOrder(),mode=CM.mode;const tk=CM.tk[ui.cmCls]||{};const ty=Object.values(tk).filter(v=>v===1).length,tn=Object.values(tk).filter(v=>v===0).length;
+ const sel=CM.sel&&stu(CM.sel);
+ return `<div class="cm-top"><select class="inp" data-xa="cmCls" style="max-width:150px" aria-label="${x('الشعبة','Class')}">${cls.map(c=>`<option value="${c}"${c===ui.cmCls?' selected':''}>${esc(gShort(c.split('/')[0]))}/${esc(c.split('/')[1])}</option>`).join('')}</select>
+ <select class="inp" data-xa="cmSub" style="max-width:180px" aria-label="${x('المادة','Subject')}">${subs.map(s=>`<option value="${s}"${s===ui.cmSub?' selected':''}>${esc(subName(s))}</option>`).join('')}</select>
+ <button class="btn sm teal" data-xa="cmPick">🎲 ${x('اختيار عشوائي','Random pick')}</button><button class="btn sm line" data-xa="cmTimerOpen">⏱ ${x('مؤقّت','Timer')}</button><button class="btn sm line" data-xa="cmGroups">👥 ${x('مجموعات','Groups')}</button><button class="btn sm line" data-xa="cmVoice">🎙 ${x('ملاحظة بالصوت','Voice note')}</button>
+ <button class="btn sm ${mode==='tk'?'teal':'line'}" data-xa="cmMode" data-v="tk">✅ ${x('تذكرة خروج','Exit ticket')}</button><button class="btn sm ${mode==='ar'?'teal':'line'}" data-xa="cmMode" data-v="ar">↔ ${x('ترتيب المقاعد','Seating')}</button><button class="btn sm line" data-xa="cmFull" title="${x('ملء الشاشة','Full screen')}">⛶</button></div>
+ ${mode==='tk'?`<div class="card row between" style="gap:8px;flex-wrap:wrap;margin-bottom:10px;border-color:var(--teal)"><span>${x('اضغط الطالب: ✓ ثم ✗ ثم إلغاء.','Tap a student: ✓, then ✗, then clear.')} <b style="color:var(--ok)">✓ ${ty}</b> · <b style="color:var(--bad)">✗ ${tn}</b></span><span class="row" style="gap:6px"><button class="btn sm line" data-xa="cmTkAll">${x('الكل ✓','All ✓')}</button><button class="btn sm line" data-xa="cmTkClear">${x('مسح','Clear')}</button><button class="btn sm teal" data-xa="cmTkSave" ${ty+tn?'':'disabled'}>${x('حفظ في سجل الدرجات','Save to gradebook')}</button></span></div>`:''}
+ ${mode==='ar'?`<div class="card row between" style="gap:8px;flex-wrap:wrap;margin-bottom:10px;border-color:var(--teal)"><span>${x('اضغط طالبين لتبديل مكانيهما. يُحفظ الترتيب على هذا الجهاز.','Tap two students to swap their places. The layout is kept on this device.')}</span><span class="row" style="gap:6px"><button class="btn sm line" data-xa="cmArReset">${x('ترتيب أبجدي','Alphabetical')}</button><button class="btn sm teal" data-xa="cmMode" data-v="">${x('تم','Done')}</button></span></div>`:''}
+ <div class="cm-grid" id="cm-grid">${list.map(s=>{const c=cmToday(s.id),t=tk[s.id],nm=shortName(s);return `<div class="cm-card${CM.abs[s.id]?' abs':''}${CM.sel===s.id&&mode==='ar'?' sel':''}${CM.flash===s.id?' cm-flash':''}" data-xa="cmTap" data-v="${esc(s.id)}" role="button" tabindex="0">
+  ${c.p||c.n?`<span class="cm-cnt">${c.p?`<span class="p">⭐${c.p}</span>`:''}${c.n?`<span class="n">⚠${c.n}</span>`:''}</span>`:''}${t!=null?`<span class="cm-tk ${t?'y':'n'}">${t?'✓':'✗'}</span>`:''}
+  <div class="cm-av" style="background:hsl(${hue(s.id)},45%,42%)">${esc(nm.slice(0,1))}</div><div class="cm-nm">${esc(nm)}</div></div>`}).join('')}</div>
+ ${sel&&!mode&&!CM.voice?cmSheet(sel):''}${CM.voice?cmVoiceSheet():''}${CM.ov||''}${cmTimerHtml()}`}
+function cmSheet(s){const c=cmToday(s.id);return `<div class="cm-sheet" role="dialog" aria-label="${esc(sN(s))}"><h3><span class="cm-av" style="background:hsl(${hue(s.id)},45%,42%);width:36px;height:36px;margin:0">${esc(shortName(s).slice(0,1))}</span>${esc(sN(s))}<span class="small muted">${c.p?'⭐'+c.p:''} ${c.n?'⚠'+c.n:''}</span><button class="btn sm line" data-xa="cmClose" style="margin-inline-start:auto">×</button></h3>
+ <b class="small">${x('كفو — سلوك إيجابي','Kafo — positive')}</b><div class="cm-btns pos">${KAFU.map(k=>`<button data-xa="cmRec" data-v="${k[0]}">⭐ ${esc(x(k[1],k[2]))}</button>`).join('')}</div>
+ <b class="small">${x('ملاحظة سلوكية','Behaviour note')}</b><div class="cm-btns neg">${VIOL.filter(v=>v[0]<200).map(v=>`<button data-xa="cmRec" data-v="${v[0]}">${esc(x(v[1],v[2]))}</button>`).join('')}</div>
+ <div class="row" style="gap:6px;flex-wrap:wrap"><input class="inp" id="cm-note" dir="auto" style="flex:1;min-width:200px" placeholder="${x('ملاحظة أخرى (اكتب أو استخدم الميكروفون)','Another note (type or use the mic)')}"><button class="btn sm line" data-xa="cmNoteMic">🎙</button><button class="btn sm teal" data-xa="cmOther">${x('تسجيل','Record')}</button></div>
+ <div class="row" style="gap:6px;margin-top:10px"><button class="btn sm line" data-xa="cmAbs">${CM.abs[s.id]?x('إلغاء الغياب','Mark present'):x('غائب اليوم (يُستبعد من الاختيار)','Absent today (left out of picks)')}</button></div></div>`}
+function cmTimerHtml(){const T0=CM.timer;if(!T0)return '';const left=Math.max(0,Math.round((T0.end-Date.now())/1000));return `<div class="cm-timer${left?'':' end'}" id="cm-timer"><span id="cm-tl">${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}</span><button data-xa="cmTimerAdd">+1</button><button data-xa="cmTimerStop">×</button></div>`}
+let cmTick=0;function cmTimerRun(){clearInterval(cmTick);cmTick=setInterval(()=>{const T0=CM.timer;if(!T0){clearInterval(cmTick);return}const left=Math.max(0,Math.round((T0.end-Date.now())/1000));const e=document.getElementById('cm-tl');if(e)e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+ if(!left&&!T0.rang){T0.rang=1;cmBeep();const b=document.getElementById('cm-timer');if(b)b.classList.add('end')}},250)}
+function cmBeep(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(0.25,A.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+t+0.3);o.start(A.currentTime+t);o.stop(A.currentTime+t+0.3)})}catch(e){}}
+function cmPick(){const pool=cmOrder().filter(s=>!CM.abs[s.id]);if(!pool.length)return;if(!CM.bag.length||CM.bagCls!==ui.cmCls){CM.bag=pool.map(s=>s.id).sort(()=>Math.random()-0.5);CM.bagCls=ui.cmCls}
+ const win=stu(CM.bag.pop());let n=0;const names=pool.map(shortName),run=CM.pickId=(CM.pickId||0)+1;
+ const step=()=>{if(CM.pickId!==run)return;n++;if(n<16){CM.ov=`<div class="cm-ov" data-xa="cmOvClose"><div><div class="big" style="opacity:.55">${esc(names[Math.floor(Math.random()*names.length)])}</div></div></div>`;render();setTimeout(step,40+n*9)}
+  else{CM.ov=`<div class="cm-ov" data-xa="cmOvClose"><div><div class="sub">🎲 ${x('الطالب المختار','The chosen student')}</div><div class="big">${esc(sN(win))}</div><div class="sub">${x(`بقي ${CM.bag.length} قبل أن يتكرر أحد · اضغط للإغلاق`,`${CM.bag.length} left before anyone repeats · tap to close`)}</div></div></div>`;render()}};step()}
+function cmGroups(size){const pool=cmOrder().filter(s=>!CM.abs[s.id]).sort(()=>Math.random()-0.5),k=Math.max(1,Math.round(pool.length/size)),G=Array.from({length:k},()=>[]);pool.forEach((s,i)=>G[i%k].push(s));
+ CM.ov=`<div class="cm-ov"><div style="width:100%;max-width:960px"><div class="row between" style="margin-bottom:12px"><b style="font-size:1.3rem">👥 ${x(`${k} مجموعات`,`${k} groups`)}</b><span class="row" style="gap:6px">${[2,3,4,5,6].map(n=>`<button class="btn sm ${n===size?'teal':'line'}" data-xa="cmGroupsN" data-v="${n}">${n}</button>`).join('')}<button class="btn sm line" data-xa="cmOvClose">×</button></span></div><div class="cm-groups">${G.map((g,i)=>`<div><b>${x('المجموعة','Group')} ${i+1}</b><br>${g.map(s=>esc(shortName(s))).join('<br>')}</div>`).join('')}</div></div></div>`;render()}
+
+/* ---------------------------------------------------------------
+   Voice: dictation into any text field, and spoken behaviour notes
+   --------------------------------------------------------------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let REC=null;
+function vListen(onFinal,onPart){if(!SR){toast(x('الإملاء الصوتي غير مدعوم في هذا المتصفح. استخدم Chrome أو Safari أو Edge.','Voice typing is not supported in this browser. Use Chrome, Safari or Edge.'));return null}
+ if(REC){try{REC.stop()}catch(e){}REC=null;return null}
+ const r=new SR();r.lang=LANG==='en'?'en-US':'ar-AE';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let fin='';
+ r.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(onPart)onPart(fin+part)};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast(x('اسمح للمتصفح باستخدام الميكروفون.','Allow the browser to use the microphone.'));else if(e.error==='no-speech')toast(x('لم أسمع شيئًا، حاول مرة أخرى.','I heard nothing; try again.'))};
+ r.onend=()=>{REC=null;document.getElementById('x-mic')?.classList.remove('rec');onFinal(fin.trim())};try{r.start();REC=r}catch(e){REC=null}return r}
+/* floating microphone for whichever text field has focus */
+(function(){const b=document.createElement('button');b.id='x-mic';b.type='button';b.textContent='🎙';b.setAttribute('aria-label',x('إملاء صوتي','Voice typing'));document.body.appendChild(b);let tgt=null;
+ const ok=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&(el.type==='text'||el.type==='search'||!el.getAttribute('type'))&&!el.classList.contains('ltr')&&el.id!=='cm-note'));
+ document.addEventListener('focusin',e=>{if(!SR)return;if(ok(e.target)){tgt=e.target;b.classList.add('on')}});
+ document.addEventListener('focusout',e=>{setTimeout(()=>{if(document.activeElement!==tgt&&!REC)b.classList.remove('on')},200)});
+ b.addEventListener('mousedown',e=>e.preventDefault());
+ b.addEventListener('click',()=>{if(!tgt)return;const el=tgt,start=el.selectionStart??el.value.length,end=el.selectionEnd??el.value.length,before=el.value.slice(0,start),after=el.value.slice(end);
+  const r=vListen(t=>{b.classList.remove('rec');if(!t)return;const sp=before&&!/\s$/.test(before)?' ':'';el.value=before+sp+t+after;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));try{el.focus();const p=(before+sp+t).length;el.setSelectionRange(p,p)}catch(e){}});
+  if(r)b.classList.add('rec')})})();
+const VPOS=[[['شارك','مشارك','يشارك','مشاركه'],301],[['ساعد','مساعد','يساعد','مساعده'],302],[['تعاون','متعاون','يتعاون'],303],[['احترم','احترام','مؤدب','ادب','محترم'],304],[['منضبط','انضباط','هادي','هدوء','ملتزم'],305],[['مبادر','بادر','مبادره'],306],[['انجز','اكمل','انهي','انجاز','خلص'],307],[['ركز','تركيز','انتبه','انتباه','منتبه','مركز'],308],[['قائد','قياده','قاد'],309],[['تحسن','تطور','تقدم','افضل'],310],[['ممتاز','متميز','رائع','احسن','بطل','مبدع','تميز','شاطر','مجتهد','ابداع'],301]];
+const VNEG=[[['تاخر','متاخر','تاخير','جاء متاخر'],102],[['الزي','زي','ملابس'],103],[['نسي','بدون كتاب','ما جاب','لم يحضر الكتاب','الادوات','الكتاب','دفتر','ادواته'],105],[['ازعج','ازعاج','شغب','فوضي','يتكلم','تكلم','كلام','احاديث','ضوضاء','ازعاجه'],106],[['نام','نايم','نائم','نوم'],107],[['اكل','ياكل','علك','علكه'],108],[['واجب','الواجب','الواجبات','واجبه'],109],[['جوال','هاتف','تلفون','موبايل','جهاز','ايباد','لعب'],110]];
+const VNOT=['لم','ما','لا','مش','بدون','غير','ماكان'];
+function vParse(text,list){const T=arNorm(text),toks=T.split(' ');let best=null,bs=0,tie=false;
+ list.forEach(s=>{const nt=arNorm(s.name).split(' ').filter(w=>w.length>1&&!['بن','ابن','عبد','ال'].includes(w)),en=arNorm(s.nameEn||'').split(' ').filter(Boolean);let sc=0;
+  if(nt[0]&&toks.includes(nt[0]))sc+=2;else if(en[0]&&toks.includes(en[0]))sc+=2;nt.slice(1).forEach((w,i)=>{if(toks.includes(w))sc+=i===nt.length-2?1.2:0.6});
+  if(sc>bs){bs=sc;best=s;tie=false}else if(sc===bs&&sc>0)tie=true});
+ const sid=bs>=2&&!(tie&&bs<3)?best.id:'';let note=T;if(sid){arNorm(best.name).split(' ').forEach(w=>{note=(' '+note+' ').replace(' '+w+' ',' ').trim()})}
+ let type=0;const has=(ws)=>ws.some(w=>toks.some((t,i)=>t.includes(w)&&!VNOT.includes(toks[i-1]||'')));
+ for(const [ws,t] of VNEG)if(ws.some(w=>T.includes(w))){type=t;break}
+ if(!type)for(const [ws,t] of VPOS)if(has(ws)){type=t;break}
+ if(!type&&VPOS.some(([ws])=>ws.some(w=>T.includes(w))))type=106;
+ const orig=String(text).trim();return {sid,type,note:note?orig:orig}}
+function cmVoiceSheet(){const v=CM.voice;if(!v)return '';const list=cmOrder();const opts=[[0,x('— اختر النوع —','— choose the type —')]].concat(KAFU.map(k=>[k[0],'⭐ '+x(k[1],k[2])])).concat(VIOL.filter(z=>z[0]<200||z[0]===211).map(z=>[z[0],x(z[1],z[2])]));
+ return `<div class="cm-sheet" role="dialog"><h3>🎙 ${x('ملاحظة بالصوت','Voice note')}<button class="btn sm line" data-xa="cmVoiceClose" style="margin-inline-start:auto">×</button></h3>
+ ${v.listening?`<div class="vm-live" dir="auto">${esc(v.part||x('تكلّم الآن… مثال: «أحمد شارك بتميز في التجربة»','Speak now… e.g. “Ahmed took an excellent part in the experiment”'))}</div><button class="btn line" data-xa="cmVoiceStop">${x('إيقاف','Stop')}</button>`:`
+ <div class="vm-live" dir="auto">«${esc(v.text||'')}»</div><div class="x-form"><div class="half"><label for="vm-sid">${x('الطالب','Student')}</label><select class="inp" id="vm-sid"><option value="">${x('— اختر الطالب —','— choose —')}</option>${list.map(s=>`<option value="${esc(s.id)}"${s.id===v.sid?' selected':''}>${esc(sN(s))}</option>`).join('')}</select></div>
+ <div class="half"><label for="vm-type">${x('النوع','Type')}</label><select class="inp" id="vm-type">${opts.map(([k,l])=>`<option value="${k}"${+k===+v.type?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
+ <div class="wide"><label for="vm-note">${x('نص الملاحظة','Note text')}</label><input class="inp" id="vm-note" dir="auto" value="${esc(v.note||'')}"></div></div>
+ <div class="row" style="gap:8px;margin-top:10px"><button class="btn teal" data-xa="cmVoiceSave">${x('تسجيل الملاحظة','Record note')}</button><button class="btn line" data-xa="cmVoice">🎙 ${x('إعادة','Again')}</button></div>`}</div>`}
+function cmVoiceStart(){if(!SR){toast(x('الإملاء الصوتي غير مدعوم في هذا المتصفح. استخدم Chrome أو Safari أو Edge.','Voice typing is not supported in this browser. Use Chrome, Safari or Edge.'));return}
+ CM.sel='';CM.voice={listening:true,part:''};render();
+ vListen(t=>{if(!CM.voice)return;if(!t){CM.voice=null;render();return}const p=vParse(t,cmOrder());CM.voice={text:t,sid:p.sid,type:p.type,note:p.note};render()},part=>{if(CM.voice){CM.voice.part=part;const e=document.querySelector('.vm-live');if(e)e.textContent=part}})}
+
+/* ---------- actions ---------- */
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.xa)return;const a=t.dataset.xa;
+ if(a==='omF'){const f=ui.omF||{};const m={'om-title':'title','om-cls':'cls','om-subject':'subject','om-n':'n','om-opts':'opts','om-labels':'labels','om-pts':'pts','om-term':'term','om-target':'target'};if(m[t.id]){f[m[t.id]]=t.value;ui.omF=f;if(t.id!=='om-title')render()}}
+ else if(a==='omFiles'){const fl=[...(t.files||[])];t.value='';if(fl.length)omFiles(fl)}
+ else if(a==='omSid'){const q=OMQ[ui.omId]||[];const r=q[+t.dataset.v];if(r){r.sid=t.value;r.saved=false;render()}}
+ else if(a==='cmCls'){ui.cmCls=t.value;CM.sel='';CM.bag=[];render()}else if(a==='cmSub'){ui.cmSub=t.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='om-title'){ui.omF=ui.omF||{};ui.omF.title=e.target.value}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-xa]');if(!b||b.tagName==='SELECT'||(b.tagName==='INPUT'))return;const a=b.dataset.xa,v=b.dataset.v||'';
+ switch(a){
+ case 'omNew':ui.omV='edit';ui.omId='';ui.omF=null;render();break;
+ case 'omEdit':ui.omV='edit';ui.omId=v;ui.omF=null;render();break;
+ case 'omBack':ui.omV='list';ui.omF=null;ui.omBig=null;render();break;
+ case 'omK':{const [i,j]=v.split('|').map(Number);const f=ui.omF;const k=f.key.split('');k[i]=k[i]===String(j)?'-':String(j);f.key=k.join('');render();break}
+ case 'omSave':{const f=ui.omF;const [g,sec]=String(f.cls).split('/');const r={id:ui.omId||'',title:(document.getElementById('om-title')||{}).value||f.title,grade:g,section:sec,subject:f.subject,n:f.n,opts:f.opts,labels:f.labels,pts:f.pts,term:f.term,target:f.target,key:f.key};
+  if(!r.title.trim()){toast(x('اكتب اسم الاختبار.','Write the test name.'));break}
+  xCall('omrSave',{r}).then(d=>{XD['omr|'+xTok()]={list:d.list};ui.omId=d.item.id;ui.omV='list';ui.omF=null;toast(x('حُفظ الاختبار. اطبع الأوراق الآن.','Test saved. Print the sheets now.'));render()}).catch(()=>{});break}
+ case 'omPrint':{const d=XD['omr|'+xTok()];const o=d&&d.list.find(z=>z.id===v);if(!o)break;const w=window.open('','_blank');if(!w){toast(x('اسمح بالنوافذ المنبثقة للطباعة.','Allow pop-ups to print.'));break}w.document.open();w.document.write(omSheetHtml(o));w.document.close();break}
+ case 'omScanGo':ui.omId=v;ui.omV='scan';render();window.scrollTo(0,0);break;
+ case 'omResGo':ui.omId=v;ui.omV='res';render();window.scrollTo(0,0);break;
+ case 'omRm':{const q=OMQ[ui.omId]||[];q.splice(+v,1);render();break}
+ case 'omClear':OMQ[ui.omId]=[];render();break;
+ case 'omBig':ui.omBig=v===''?null:+v;render();break;
+ case 'omFix':{const [qi,i]=v.split('|').map(Number);if(qi<0)break;const o=omSheet(),r=(OMQ[ui.omId]||[])[qi];if(!o||!r)break;const cur=r.a[i],seq=Array.from({length:o.opts},(_,j)=>String(j)).concat(['-']);const nx=seq[(seq.indexOf(cur)+1)%seq.length];r.a=r.a.slice(0,i)+nx+r.a.slice(i+1);r.saved=false;render();break}
+ case 'omCommit':{const o=omSheet(),q=(OMQ[ui.omId]||[]).filter(r=>r.sid&&!r.err&&!r.busy);if(!o||!q.length)break;b.disabled=true;
+  try{const d=await api('omrScan',{token:xTok(),id:o.id,items:q.map(r=>({sid:r.sid,a:r.a}))});const L=XD['omr|'+xTok()];const i=L.list.findIndex(z=>z.id===o.id);if(i>=0)L.list[i]=d.item;
+   const n=await omWrite(d.item,q.map(r=>({sid:r.sid,a:r.a})));q.forEach(r=>r.saved=true);toast(n?x(`حُفظت ${q.length} ورقة ورُصدت الدرجات`,`${q.length} sheets saved and marks recorded`):x(`حُفظت ${q.length} ورقة`,`${q.length} sheets saved`));render()}
+  catch(er){b.disabled=false;if(!expired(er,'t'))toast(errMsg(er))}break}
+ case 'omRePost':{const o=omSheet();if(!o)break;b.disabled=true;try{const n=await omWrite(o,Object.entries(o.scans).map(([sid,a])=>({sid,a})));toast(x(`رُصدت ${n} درجة`,`${n} marks recorded`))}catch(er){if(!expired(er,'t'))toast(errMsg(er))}b.disabled=false;break}
+ case 'omPdf':{const o=omSheet();if(o)omPdf(o);break}
+ /* classroom */
+ case 'cmTap':{if(CM.mode==='tk'){const m=CM.tk[ui.cmCls]=CM.tk[ui.cmCls]||{};m[v]=m[v]===undefined?1:m[v]===1?0:undefined;if(m[v]===undefined)delete m[v];render();break}
+  if(CM.mode==='ar'){if(!CM.sel){CM.sel=v;render();break}if(CM.sel!==v){const ord=cmOrder().map(s=>s.id),i=ord.indexOf(CM.sel),j=ord.indexOf(v);[ord[i],ord[j]]=[ord[j],ord[i]];try{localStorage.setItem(cmKey(),JSON.stringify(ord))}catch(er){}}CM.sel='';render();break}
+  CM.sel=CM.sel===v?'':v;CM.voice=null;render();break}
+ case 'cmClose':CM.sel='';render();break;
+ case 'cmRec':{const sid=CM.sel;if(!sid)break;CM.sel='';cmRec(sid,+v,'');break}
+ case 'cmOther':{const sid=CM.sel,note=(document.getElementById('cm-note')||{}).value||'';if(!sid||!note.trim()){toast(x('اكتب الملاحظة أولًا.','Write the note first.'));break}CM.sel='';cmRec(sid,211,note.trim());break}
+ case 'cmNoteMic':{const el=document.getElementById('cm-note');if(!el)break;const r=vListen(t=>{if(t){el.value=(el.value?el.value+' ':'')+t}b.textContent='🎙'});if(r)b.textContent='⏺';break}
+ case 'cmAbs':{const sid=CM.sel;if(sid){CM.abs[sid]=!CM.abs[sid];CM.bag=[]}CM.sel='';render();break}
+ case 'cmMode':CM.mode=CM.mode===v?'':v;CM.sel='';render();break;
+ case 'cmArReset':try{localStorage.removeItem(cmKey())}catch(er){}render();break;
+ case 'cmTkAll':{const m=CM.tk[ui.cmCls]={};cmOrder().forEach(s=>{if(!CM.abs[s.id])m[s.id]=1});render();break}
+ case 'cmTkClear':CM.tk[ui.cmCls]={};render();break;
+ case 'cmTkSave':{const m=CM.tk[ui.cmCls]||{},ids=Object.keys(m);if(!ids.length)break;const [g]=ui.cmCls.split('/'),t=myT(),d=dubaiDay();
+  const aid='a'+Date.now().toString(36)+uid(),nm=x('تذكرة خروج ','Exit ticket ')+d.slice(8,10)+'/'+d.slice(5,7);S.assessments.push({id:aid,term:ui.cmTerm||tNow(),subject:ui.cmSub,grade:+g,name:nm,max:1,tid:t?t.id:''});
+  ids.forEach(sid=>{(S.scores[sid]=S.scores[sid]||{})[aid]=m[sid]});touch();CM.tk[ui.cmCls]={};CM.mode='';render();flushSave();toast(x(`حُفظت «${nm}» في سجل الدرجات`,`“${nm}” saved to the gradebook`));break}
+ case 'cmPick':cmPick();break;
+ case 'cmOvClose':CM.ov='';CM.pickId=(CM.pickId||0)+1;render();break;
+ case 'cmGroups':cmGroups(4);break;case 'cmGroupsN':cmGroups(+v);break;
+ case 'cmTimerOpen':CM.ov=`<div class="cm-ov"><div><div class="big" style="font-size:2rem">⏱ ${x('مدة النشاط','Activity time')}</div><div class="row" style="gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">${[1,2,3,5,10,15].map(n=>`<button class="btn teal" style="font-size:1.2rem;min-width:84px" data-xa="cmTimer" data-v="${n}">${n} ${x('د','min')}</button>`).join('')}</div><button class="btn line" style="margin-top:18px" data-xa="cmOvClose">${x('إلغاء','Cancel')}</button></div></div>`;render();break;
+ case 'cmTimer':CM.timer={end:Date.now()+(+v)*60000};CM.ov='';render();cmTimerRun();break;
+ case 'cmTimerAdd':if(CM.timer){CM.timer.end=Math.max(CM.timer.end,Date.now())+60000;CM.timer.rang=0;render();cmTimerRun()}break;
+ case 'cmTimerStop':CM.timer=null;render();break;
+ case 'cmFull':{const el=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()}catch(er){}break}
+ case 'cmVoice':cmVoiceStart();break;
+ case 'cmVoiceStop':try{REC&&REC.stop()}catch(er){}break;
+ case 'cmVoiceClose':try{REC&&REC.stop()}catch(er){}CM.voice=null;render();break;
+ case 'cmVoiceSave':{const sid=(document.getElementById('vm-sid')||{}).value,ty=+(document.getElementById('vm-type')||{}).value,note=((document.getElementById('vm-note')||{}).value||'').trim();
+  if(!sid){toast(x('اختر الطالب.','Choose the student.'));break}if(!ty){toast(x('اختر نوع الملاحظة.','Choose the note type.'));break}if(ty===211&&!note){toast(x('اكتب نص الملاحظة.','Write the note text.'));break}
+  CM.voice=null;cmRec(sid,ty,note);break}
  }});
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
