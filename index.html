@@ -957,6 +957,7 @@ function homeV(){const st=S.settings,img=st.image||'default',C=PUB.counts||{};
  </div>${visual}</div>
  <div class="hx-trust"><div class="wrap">${[x('متوافق مع إطار «ارتقاء»','Aligned with Irtiqaa'),x('صلاحيات خاصة لكل دور','Role-based access'),x('نسخ احتياطي يومي تلقائي','Automatic daily backups'),x('عربي · English','Arabic · English'),x('يعمل على الجوال والحاسوب','Works on phone and computer')].map(t=>`<span>${IC.check||'✓'} ${t}</span>`).join('')}</div></div></section>
 
+ ${homeNews()}
  <section class="sec hx-sec"><div class="wrap"><div class="hx-head"><span class="hx-eyebrow">${x('ست بوابات · منصة واحدة','Six portals · one platform')}</span><h2>${x('كلٌّ يدخل من بابه','Everyone has their own door')}</h2><p>${x('صلاحيات واضحة: ولي الأمر يطّلع على كل مواد ابنه، وكل معلم يرى مادته وصفوفه فقط، والأخصائي الاجتماعي يتابع السلوك في جميع المواد، والإدارة تشرف على كل صف.','Clear permissions: parents see all of their son’s subjects, each teacher sees only their own subject and classes, the social worker follows behaviour across subjects, and the administration oversees every class.')}</p></div>
  <div class="hx-portals">
  ${portal('parent',IC.parent,x('بوابة ولي الأمر','Parent portal'),x('درجات ابنك في كل المواد، ووصف لمستواه، والتقارير، وملخص الأسبوع، وحجز لقاء مع المعلم.','Your son’s marks in every subject, a summary of his level, reports, the week’s summary and meeting bookings.'),x('الدخول برقم الطالب','Student number'),'01')}
@@ -991,7 +992,7 @@ function parentV(){const s=PAR&&PAR.students[0];
  ${pDash(s)}`:`<form class="lookup plogin" data-form="lookup"><label for="lookup-id">${x('اسم المستخدم (كود الطالب)','Username (student code)')}</label><input id="lookup-id" autocomplete="username" autocapitalize="characters" dir="ltr" placeholder="${x('اسم المستخدم (كود الطالب)','Username (student code)')}" value="${esc(ui.parentId)}" aria-label="${x('اسم المستخدم (كود الطالب)','Username (student code)')}"><label for="lookup-pass">${x('كلمة المرور (آخر 4 أرقام من الكود)','Password (last 4 characters of the code)')}</label><input id="lookup-pass" type="password" autocomplete="current-password" dir="ltr" placeholder="${x('كلمة المرور','Password')}" aria-label="${x('كلمة المرور','Password')}"><button class="btn teal">${x('دخول','Sign in')}</button></form>`}
  ${parentMiss&&!s?`<div class="empty" style="margin-top:28px">${x('اسم المستخدم أو كلمة المرور غير صحيحة. تأكد منهما أو تواصل مع المدرسة.','The username or password is incorrect. Check them or contact the school.')}</div>`:''}</section>`}
 // ---- parent dashboard: son cards, a one-line summary, then tabs
-const PTABS=[['ov','نظرة عامة','Overview'],['grades','الدرجات','Grades'],['beh','السلوك وكفو','Behaviour & Kafo'],['plan','المسار الأسبوعي','Weekly plan'],['msgs','الرسائل','Messages'],['reps','التقارير','Reports'],['week','ملخص الأسبوع','This week'],['meet','مواعيد المعلمين','Meet a teacher'],['cert','شهاداتي','Certificates']];
+const PTABS=[['ov','نظرة عامة','Overview'],['grades','الدرجات','Grades'],['beh','السلوك وكفو','Behaviour & Kafo'],['plan','المسار الأسبوعي','Weekly plan'],['msgs','الرسائل','Messages'],['reps','التقارير','Reports'],['week','ملخص الأسبوع','This week'],['meet','مواعيد المعلمين','Meet a teacher'],['cert','شهاداتي','Certificates'],['news','الإعلانات','News']];
 function pKids(s){return `<div class="pkids" role="group" aria-label="${x('أبناؤك','Your sons')}">${PARS.map((e,i)=>{const k=e.d.students[0],on=k.id===s.id,u=pUnread(e);return `<button class="pkid${on?' on':''}" data-act="pkid" data-v="${i}" aria-pressed="${on}"><span class="pav" aria-hidden="true">${esc((sN(k)||'?').trim().charAt(0))}</span><span class="pkn"><b>${esc(sN(k))}</b><small>${classLbl(k)} · <span class="num">${esc(k.id)}</span></small></span>${u?`<span class="nbadge num" title="${x('رسائل جديدة','New messages')}">${u}</span>`:''}</button>`}).join('')}<button class="pkid add" data-act="kidadd" aria-expanded="${!!ui.pAdd}"><span class="pav" aria-hidden="true">+</span><span class="pkn"><b>${x('إضافة ابن آخر','Add another son')}</b><small>${x('بكود الطالب وكلمة المرور','With the student code and password')}</small></span></button></div>`}
 function sonWeekQuiz(s){const F=famData();const ws=F.weeks||[];if(!ws.length)return null;const t=dubaiDay();const w=ws.find(z=>z.to>=t);if(!w)return null;
  const rows=F.plans.filter(r=>r.week===w.id&&r.grade==s.grade&&String(r.section)===String(s.section));const q=planQuizzes(rows);return q.length?{w,q}:null}
@@ -1005,6 +1006,7 @@ function pDash(s){const t=ui.rTerm||1,subs=relSubs(s,allSubs());let tab=ui.pTab|
  else if(tab==='plan')body=parentPlanV(s.id)||`<div class="empty">${x('لا يوجد مسار أسبوعي منشور بعد.','No weekly plan published yet.')}</div>`;
  else if(tab==='week')body=xParentWeek(s);
  else if(tab==='cert')body=xParentCerts(s);
+ else if(tab==='news')body=xParentNews(s);
  else if(tab==='meet')body=xParentMeet(s);
  else if(tab==='msgs')body=parentMsgsV(s)||`<div class="empty">${x('لا توجد رسائل من المعلمين بعد. تصلك هنا أي رسالة جديدة مع تنبيه.','No messages from teachers yet. Any new message appears here with an alert.')}</div>`;
  else body=`<div class="rpick card"><div class="field"><label for="r-sub">${x('نوع التقرير','Report')}</label><select class="inp" id="r-sub" data-rsub="1"><option value="all"${(ui.rSub||'all')==='all'?' selected':''}>${x('تقرير بجميع المواد','All subjects')}</option>${subs.map(z=>`<option value="${esc(z)}"${ui.rSub===z?' selected':''}>${x('تقرير مادة: ','Subject report: ')}${esc(subName(z))}</option>`).join('')}</select></div><button class="btn teal sm" data-act="rpdf">${x('حفظ التقرير PDF','Save report as PDF')}</button></div>${repsV(s,subs,true)}`;
@@ -1722,13 +1724,14 @@ function socialA(){const t=ui.aTerm;const cs=S.cases||[];const cnt=k=>cs.filter(
 function adminCasesV(s){const cs=casesOf(s.id);if(!cs.length)return '';return `<div class="card" style="margin-top:18px"><div class="row between"><h3>${x('المتابعة الاجتماعية','Social follow-up')}</h3><span class="chip">${IC.lock} ${x('سري','Confidential')}</span></div><div class="cases" style="margin-top:12px">${cs.map(c=>caseCard(c,{})).join('')}</div></div>`}
 
 function adminV(){if(!WSA)return SESSA?loadingV():loginAV();const s=ui.adminSid?stu(ui.adminSid):null;
- const tabs=[['overview',x('اللوحة العامة','Overview')],['classes',x('متابعة الصفوف','Class follow-up')],['social',x('المتابعة الاجتماعية','Social follow-up')],['qa',x('الجودة والمتابعة','Quality & follow-up')],['sef',x('التقييم الذاتي وخطة التطوير','Self-evaluation & improvement plan')]];
+ const tabs=[['overview',x('اللوحة العامة','Overview')],['classes',x('متابعة الصفوف','Class follow-up')],['social',x('المتابعة الاجتماعية','Social follow-up')],['qa',x('الجودة والمتابعة','Quality & follow-up')],['news',x('لوحة الإعلانات','Announcements')],['sef',x('التقييم الذاتي وخطة التطوير','Self-evaluation & improvement plan')]];
  if(!tabs.some(z=>z[0]===ui.aTab))ui.aTab='overview';
  const nOpen=(S.cases||[]).filter(c=>c.status!=='closed').length;
  let body;
  if(s)body=`<div style="margin-bottom:30px"><button class="btn sm line" data-act="close-rec" style="margin-bottom:12px">${ui.aTab==='classes'&&ui.aCls?x('العودة إلى الشعبة','Back to the class'):x('العودة','Back')}</button><div class="card row between" style="margin-bottom:14px;gap:10px;flex-wrap:wrap"><div><b>${x('تقرير الطالب الشامل','Comprehensive student report')}</b><p class="small muted" style="margin:2px 0 0">${x('للحفظ أو الطباعة عند لقاء ولي الأمر: الدرجات والوصف لكل مادة، والسلوك، وكفو، ورسائل المعلمين، وخانة لملاحظات اللقاء والتوقيع.','To save or print for a meeting with the parent: grades and progress in every subject, behaviour, Kafo, teachers’ messages, and space for meeting notes and signatures.')}</p></div><button class="btn teal sm" data-act="arep" data-id="${esc(s.id)}">${x('حفظ / طباعة التقرير','Save / print the report')}</button></div>${recordV(s,allSubs())}<div style="margin-top:18px">${msgsCard(msgList().filter(z=>z.sid===s.id),x('رسائل المعلمين لولي الأمر','Teachers’ messages to the parent'))}</div>${adminCasesV(s)}</div>`;
  else if(ui.aTab==='qa')body=xQa('admin');
  else if(ui.aTab==='sef')body=xSef();
+ else if(ui.aTab==='news')body=xNews();
  else if(ui.aTab==='classes')body=classesA();
  else if(ui.aTab==='social')body=socialA();
  else body=analyticsV(ui.aTerm,'aterm',S.students,allSubs(),S.reports)+`<h3 style="font-size:1.2rem;margin:26px 0 12px">${x('أحدث التقارير','Latest reports')}</h3>${S.reports.length?`<div class="reports">${S.reports.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(r=>repCard(r,{showName:true})).join('')}</div>`:`<div class="empty">${x('لا توجد تقارير بعد.','No reports yet.')}</div>`}`;
@@ -2841,7 +2844,7 @@ function xFeedLoad(force){const tok=xTok();if(!tok||(!force&&Date.now()-XFEEDT<1
   if(!before&&fresh.length&&ui.view!=='home')toast(x(`لديك ${fresh.length} إشعار جديد`,`You have ${fresh.length} new notifications`));
   const nb=document.querySelector('.x-bell');if(nb)render()}).catch(()=>{})}
 setInterval(()=>{if(xTok()&&['teacher','social','admin'].includes(ui.view))xFeedLoad()},120000);
-function xFeedText(z){const s=stu(z.text);if(z.k==='vr')return x('تقرير مخالفة سلوكية جديد','New violation report')+(s?' — '+sN(s):'');
+function xFeedText(z){if(z.k==='news')return '📢 '+z.text+(z.from?' — '+z.from:'');const s=stu(z.text);if(z.k==='vr')return x('تقرير مخالفة سلوكية جديد','New violation report')+(s?' — '+sN(s):'');
  if(z.k==='vreply'){const t=(S.teachers||[]).find(q=>q.id===z.text);return x('ردّ معلم على تقرير زيارة صفية','A teacher replied to a classroom visit report')+(t?' — '+tN(t):'')}
  return (z.from?z.from+': ':'')+z.text}
 function xBell(){if(!['teacher','social','admin'].includes(ui.view)||!xTok())return '';xFeedLoad();const items=(XFEED&&XFEED.tok===xTok()&&XFEED.items)||[],seen=xFeedSeen(),n=items.filter(z=>z.at>seen).length;
@@ -3041,13 +3044,13 @@ function xEvidencePdf(all){const d=XD['ev|'+xTok()];if(!d||d.__busy||d.__err)ret
 
 /* ---------- screens per role ---------- */
 function xQa(role){const lead=true,mgr=role==='manager';
- const tabs=[['comp',x('متابعة الرصد','Entry progress')],['va',x('القيمة المضافة','Value-added')],['impact',x('أثر التدخلات','Impact of interventions')],['ew',x('الإنذار المبكر','Early warning')],['sp',x('خطط الدعم','Support plans')],['visits',x('الزيارات الصفية','Classroom visits')],['ev',x('ملف الأدلة','Evidence file')],['profile',x('ملف الطالب','Student profile')],['certs',x('شهادات كفو','Kafo certificates')],['parents',x('تواصل أولياء الأمور','Parent contact')],['audit',x('سجل التعديلات','Change log')]].concat(mgr?[['groups',x('فئات الطلاب','Student groups')],['bk',x('النسخ الاحتياطية','Backups')]]:[]);
+ const tabs=[['comp',x('متابعة الرصد','Entry progress')],['va',x('القيمة المضافة','Value-added')],['impact',x('أثر التدخلات','Impact of interventions')],['ew',x('الإنذار المبكر','Early warning')],['sp',x('خطط الدعم','Support plans')],['visits',x('الزيارات الصفية','Classroom visits')],['ev',x('ملف الأدلة','Evidence file')],['profile',x('ملف الطالب','Student profile')],['certs',x('شهادات كفو','Kafo certificates')],['news',x('لوحة الإعلانات','Announcements')],['parents',x('تواصل أولياء الأمور','Parent contact')],['audit',x('سجل التعديلات','Change log')]].concat(mgr?[['groups',x('فئات الطلاب','Student groups')],['bk',x('النسخ الاحتياطية','Backups')]]:[]);
  let t=ui.xq;if(!tabs.some(z=>z[0]===t))t=ui.xq='comp';
- const body={profile:xProfile,certs:xCerts,va:()=>xVa(true),impact:xImpact,comp:xComp,ew:()=>xEw(role),sp:()=>xSp(role),visits:()=>xVisits(lead),ev:xEvidence,parents:xParents,audit:()=>xAudit(mgr),groups:xGroups,bk:xBackups}[t]();
+ const body={news:xNews,profile:xProfile,certs:xCerts,va:()=>xVa(true),impact:xImpact,comp:xComp,ew:()=>xEw(role),sp:()=>xSp(role),visits:()=>xVisits(lead),ev:xEvidence,parents:xParents,audit:()=>xAudit(mgr),groups:xGroups,bk:xBackups}[t]();
  return `${xSub(tabs,t,'xq')}<div>${body}</div>`}
-function xFollowT(){const tabs=[['ew',x('الإنذار المبكر','Early warning')],['va',x('القيمة المضافة لشعبي','My classes’ value-added')],['sp',x('خطط الدعم','Support plans')],['meet',x('مواعيد أولياء الأمور','Parent meetings')],['parents',x('تواصل أولياء الأمور','Parent contact')],['visits',x('زياراتي الصفية','My classroom visits')],['profile',x('ملف الطالب','Student profile')],['read',x('الطلاقة القرائية','Reading fluency')],['certs',x('شهادات كفو','Kafo certificates')]];
+function xFollowT(){const tabs=[['ew',x('الإنذار المبكر','Early warning')],['va',x('القيمة المضافة لشعبي','My classes’ value-added')],['sp',x('خطط الدعم','Support plans')],['meet',x('مواعيد أولياء الأمور','Parent meetings')],['parents',x('تواصل أولياء الأمور','Parent contact')],['visits',x('زياراتي الصفية','My classroom visits')],['profile',x('ملف الطالب','Student profile')],['read',x('الطلاقة القرائية','Reading fluency')],['certs',x('شهادات كفو','Kafo certificates')],['news',x('الإعلانات','Announcements')]];
  let t=ui.xf;if(!tabs.some(z=>z[0]===t))t=ui.xf='ew';
- const body={profile:xProfile,read:xRead,certs:xCerts,va:()=>xVa(false),ew:()=>xEw('teacher'),sp:()=>xSp('teacher'),meet:xMeet,parents:xParents,visits:()=>xVisits(false)}[t]();
+ const body={news:xNews,profile:xProfile,read:xRead,certs:xCerts,va:()=>xVa(false),ew:()=>xEw('teacher'),sp:()=>xSp('teacher'),meet:xMeet,parents:xParents,visits:()=>xVisits(false)}[t]();
  return `${xSub(tabs,t,'xf')}<div>${body}</div>`}
 
 /* ---------- actions ---------- */
@@ -3085,6 +3088,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!
   else if(k==='msCancel')xCall('slotDel',{id,cancel:true},'slots',x('أُلغي الحجز','Booking cancelled')).catch(()=>{});
   else if(k==='undo')xCall('auditUndo',{id},null,x('تمت إعادة الدرجة إلى قيمتها السابقة','The mark was put back')).then(()=>{Object.keys(XD).forEach(z=>{if(z.startsWith('audit:'))delete XD[z]});render()}).catch(()=>{});
   else if(k==='sipDel')xCall('sipDel',{id},'sef',x('حُذف الهدف','Goal deleted')).then(()=>{ui.sipEdit=null;render()}).catch(()=>{});
+  else if(k==='nwDel')xCall('newsDel',{id},'news',x('حُذف الإعلان','Announcement deleted')).then(()=>{NWPUB=null}).catch(()=>{});
   else if(k==='qbDel')xCall('qbDel',{ids:[id]},'qb',x('حُذف السؤال','Question deleted')).catch(()=>{});
   else if(k==='rpDel')xCall('rpDel',{id},'rp',x('حُذف النص','Passage deleted')).then(()=>{ui.rdV='';ui.rdP='';render()}).catch(()=>{});
   else if(k==='ctDel')xCall('certDel',{id,month:ui.ctM},'certs:'+ui.ctM,x('سُحبت الشهادة','Certificate withdrawn')).catch(()=>{});
@@ -4041,6 +4045,57 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-xa]'
  case 'ctPrint':{const d=XD['certs:'+ui.ctM+'|'+xTok()];if(d&&d.list&&d.list.length)openWin(certHtml(d.list,v));break}
  case 'pcPrint':{const s=PAR&&PAR.students[0];const d=s&&XPCERT[s.id];const c=d&&d.list.find(z=>z.id===v);if(c)openWin(certHtml([Object.assign({},c,{s:Object.assign({id:s.id},d.s)})],LANG==='en'?'en':'ar'));break}
  }});
+
+/* =====================================================================
+   School announcements board
+   ===================================================================== */
+(function(){const st=document.createElement('style');st.textContent=`
+.nw-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.nw{position:relative;display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c,var(--teal))}
+.nw.pin{box-shadow:0 14px 34px -22px rgba(168,117,34,.7)}.nw h3{font-family:var(--f-display);font-size:1.12rem;font-weight:600;margin:0}.nw p{margin:0;color:var(--muted);font-size:.93rem;line-height:1.85;white-space:pre-wrap}
+.nw-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem}.nw-cat{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-weight:700;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.nw-date{color:var(--muted);margin-inline-start:auto}.nw-pin{color:var(--gold);font-weight:700}.nw a.nw-more{align-self:flex-start;font-weight:700;color:var(--teal);text-decoration:none;font-size:.88rem}
+.hx-news{padding-block:56px 10px}.hx-news .nw-list{grid-template-columns:repeat(auto-fit,minmax(280px,370px));justify-content:center}.hx-news .nw{background:var(--surface)}
+.nw-ed .x-form label{font-size:.82rem}`;document.head.appendChild(st)})();
+const NWC={general:['📢',x('إعلان عام','General'),'#11706C'],exams:['📝',x('اختبارات','Exams'),'#A86E0B'],holiday:['🏖️',x('إجازة','Holiday'),'#2A64A8'],event:['🎉',x('فعالية','Event'),'#8E44AD'],meeting:['🤝',x('اجتماع','Meeting'),'#1F7F55'],moe:['🏛️',x('من الوزارة','From the Ministry'),'#AE3626']};
+const NWA={all:x('الجميع','Everyone'),parents:x('أولياء الأمور','Parents'),staff:x('المعلمون والإدارة','Staff')};
+const nwDay=()=>today();
+function nwCard(n,ed){const c=NWC[n.cat]||NWC.general,day=nwDay(),st=n.start&&n.start>day?'soon':n.end&&n.end<day?'past':'live';
+ return `<article class="nw${n.pin?' pin':''}" style="--c:${c[2]}"><div class="nw-top"><span class="nw-cat">${c[0]} ${esc(c[1])}</span>${n.pin?`<span class="nw-pin">📌 ${x('مثبّت','Pinned')}</span>`:''}<span class="nw-date">${xDate((n.start||n.at).slice(0,10))}</span></div>
+ <h3 dir="auto">${esc(n.title)}</h3>${n.body?`<p dir="auto">${esc(n.body)}</p>`:''}${n.link?`<a class="nw-more" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${x('التفاصيل ↗','Details ↗')}</a>`:''}
+ ${ed?`<div class="x-meta" style="border-top:1px dashed var(--line);padding-top:8px;margin-top:2px"><span class="chip ${st==='live'?'ok':st==='soon'?'':'warn'}">${st==='live'?x('منشور الآن','Live'):st==='soon'?x('مجدول','Scheduled'):x('منتهٍ','Ended')}</span><span class="chip">👥 ${esc(NWA[n.audience]||'')}${n.grades?' · '+n.grades.split(',').map(g=>gShort(g)).join('، '):''}</span>${n.end?`<span class="small muted">${x('حتى','until')} ${xDate(n.end)}</span>`:''}<span style="margin-inline-start:auto" class="row"><button class="btn sm line" data-xa="nwEdit" data-v="${esc(n.id)}">${x('تعديل','Edit')}</button>${cbtnX('nwDel:'+n.id,x('حذف','Delete'))}</span></div>`:''}</article>`}
+/* home page */
+let NWPUB=null;
+function homeNews(){if(NWPUB===null){NWPUB=false;api('newsPub',{}).then(d=>{NWPUB=d.list||[];if(ui.view==='home'&&NWPUB.length)render()}).catch(()=>{NWPUB=[]})}
+ const L=NWPUB||[];if(!L.length)return '';
+ return `<section class="hx-news"><div class="wrap"><div class="hx-head" style="margin-bottom:24px"><span class="hx-eyebrow">${x('لوحة الإعلانات','Announcements')}</span><h2>${x('آخر أخبار المدرسة','Latest from the school')}</h2></div><div class="nw-list">${L.slice(0,3).map(n=>nwCard(n)).join('')}</div></div></section>`}
+/* parent portal */
+let NWPAR={};
+function xParentNews(s){const e=xPar(s);if(!e)return '';const d=NWPAR[s.id];
+ if(d===undefined){NWPAR[s.id]=null;api('newsParent',{sid:e.sid,pass:e.pass}).then(r=>{NWPAR[s.id]=r.list||[];try{localStorage.setItem('mirsad-news-seen',today())}catch(er){}render()}).catch(()=>{NWPAR[s.id]=[];render()});return xLoading()}
+ if(!d)return xLoading();return d.length?`<div class="nw-list">${d.map(n=>nwCard(n)).join('')}</div>`:`<div class="empty">${x('لا توجد إعلانات حاليًا.','No announcements right now.')}</div>`}
+/* staff: read, and edit for the administration and the manager */
+function xNews(){const d=xGet('news','newsList');if(!d)return xErr(XD['news|'+xTok()])||xLoading();const ed=d.editor;
+ const cur=ui.nwEdit&&ui.nwEdit!=='new'?d.list.find(z=>z.id===ui.nwEdit):null,f=cur||{title:'',body:'',cat:'general',audience:'all',grades:'',pin:false,start:'',end:'',link:''};
+ const form=ed&&ui.nwEdit?`<div class="card stack nw-ed" style="border-top:4px solid var(--teal);margin-bottom:16px"><h3>${cur?x('تعديل إعلان','Edit announcement'):x('إعلان جديد','New announcement')}</h3><div class="x-form">
+ <div class="wide"><label for="nw-title">${x('العنوان','Title')}</label><input class="inp" id="nw-title" dir="auto" maxlength="160" value="${esc(f.title)}" placeholder="${x('مثال: اختبارات نهاية الفصل الأول','e.g. End of term exams')}"></div>
+ <div class="wide"><label for="nw-body">${x('التفاصيل','Details')}</label><textarea class="inp" id="nw-body" rows="4" dir="auto" maxlength="4000">${esc(f.body)}</textarea></div>
+ <div><label for="nw-cat">${x('التصنيف','Category')}</label><select class="inp" id="nw-cat">${Object.entries(NWC).map(([k,c])=>`<option value="${k}"${f.cat===k?' selected':''}>${c[0]} ${esc(c[1])}</option>`).join('')}</select></div>
+ <div><label for="nw-aud">${x('يظهر لـ','Shown to')}</label><select class="inp" id="nw-aud">${Object.entries(NWA).map(([k,l])=>`<option value="${k}"${f.audience===k?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
+ <div><label for="nw-start">${x('يبدأ ظهوره','Show from')}</label><input class="inp ltr" type="date" id="nw-start" value="${esc(f.start)}"></div>
+ <div><label for="nw-end">${x('ينتهي ظهوره','Show until')}</label><input class="inp ltr" type="date" id="nw-end" value="${esc(f.end)}"></div>
+ <div class="half"><label>${x('لصفوف محددة (اتركها فارغة للجميع)','Only these grades (leave empty for all)')}</label><div class="row" style="gap:10px">${GRADES.map(g=>`<label class="small"><input type="checkbox" class="nw-g" value="${g}" ${String(f.grades).split(',').includes(String(g))?'checked':''}> ${esc(gName(g))}</label>`).join('')}</div></div>
+ <div class="half"><label for="nw-link">${x('رابط (اختياري، مثل خبر الوزارة)','Link (optional, e.g. a Ministry post)')}</label><input class="inp ltr" id="nw-link" value="${esc(f.link)}" placeholder="https://"></div>
+ <div class="wide"><label><input type="checkbox" id="nw-pin" ${f.pin?'checked':''}> 📌 ${x('تثبيت في أعلى اللوحة','Pin to the top')}</label></div></div>
+ <p class="small muted" style="margin:0">${x('الإعلان «للجميع» دون تحديد صفوف يظهر أيضًا في الصفحة الرئيسية للمنصة، فلا تضع فيه بيانات خاصة.','An announcement for “Everyone” with no grades selected also appears on the public home page, so keep private details out of it.')}</p>
+ <div class="row" style="gap:8px"><button class="btn teal" data-xa="nwSave">${x('نشر','Publish')}</button><button class="btn line" data-xa="nwCancel">${x('إلغاء','Cancel')}</button></div></div>`:'';
+ return `<div class="row between" style="gap:8px;flex-wrap:wrap;margin-bottom:14px"><p class="small muted" style="margin:0;max-width:640px">${ed?x('تكتب الإدارة الإعلانات هنا، فتظهر لأولياء الأمور في بوابتهم، وللمعلمين في جرس الإشعارات، والإعلانات العامة في الصفحة الرئيسية.','Announcements written here reach parents in their portal, staff in the notification bell, and general ones the home page.'):x('إعلانات الإدارة للمعلمين والجميع.','The administration’s announcements for staff and everyone.')}</p>${ed&&!ui.nwEdit?`<button class="btn teal" data-xa="nwNew">+ ${x('إعلان جديد','New announcement')}</button>`:''}</div>
+ ${form}${d.list.length?`<div class="nw-list">${d.list.map(n=>nwCard(n,ed)).join('')}</div>`:`<div class="empty">${x('لا توجد إعلانات بعد.','No announcements yet.')}</div>`}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!b)return;const a=b.dataset.xa,v=b.dataset.v||'';
+ if(a==='nwNew'){ui.nwEdit='new';render()}else if(a==='nwEdit'){ui.nwEdit=v;render();window.scrollTo(0,0)}else if(a==='nwCancel'){ui.nwEdit=null;render()}
+ else if(a==='nwSave'){const r={id:ui.nwEdit!=='new'?ui.nwEdit:'',title:xv('nw-title'),body:xv('nw-body'),cat:xv('nw-cat'),audience:xv('nw-aud'),start:xv('nw-start'),end:xv('nw-end'),link:xv('nw-link').trim(),pin:document.getElementById('nw-pin').checked,grades:[...document.querySelectorAll('.nw-g:checked')].map(c=>c.value).join(',')};
+  if(!r.title.trim()){toast(x('اكتب عنوان الإعلان.','Write the title.'));return}if(r.link&&!/^https:\/\//.test(r.link)){toast(x('الرابط يجب أن يبدأ بـ https://','The link must start with https://'));return}
+  xCall('newsSave',{r},'news',x('نُشر الإعلان','Announcement published')).then(()=>{ui.nwEdit=null;NWPUB=null;render()}).catch(er=>{if(er&&er.message==='BAD_DATES')toast(x('تاريخ الانتهاء قبل تاريخ البدء.','The end date is before the start date.'))})}});
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 render();
